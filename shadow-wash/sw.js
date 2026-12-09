@@ -1,4 +1,4 @@
-const CACHE_VERSION = "shadow-wash-v1.1.1";
+const CACHE_VERSION = "shadow-wash-v1.1.2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -22,15 +22,14 @@ self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (u.origin !== self.location.origin) return;
   e.respondWith(
-    caches.match(e.request).then((cached) => {
-      const fresh = fetch(e.request).then((res) => {
+    fetch(e.request)
+      .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE_VERSION).then((c) => c.put(e.request, copy));
         }
         return res;
-      }).catch(() => cached);
-      return cached || fresh;
-    })
+      })
+      .catch(() => caches.match(e.request))
   );
 });
