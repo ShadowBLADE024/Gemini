@@ -1,10 +1,10 @@
-const CACHE_VERSION = "shadow-wash-v1.1.5";
+const CACHE_VERSION = "shadow-wash-v1.1.6";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=1.1.5",
-  "./data.js?v=1.1.5",
-  "./app.js?v=1.1.5",
+  "./styles.css?v=1.1.6",
+  "./data.js?v=1.1.6",
+  "./app.js?v=1.1.6",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
