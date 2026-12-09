@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<title>Shadow Wash — Laundry Bag &amp; Bosch Care</title>
+
+<link rel="manifest" href="./manifest.json"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Shadow Wash"/>
+<link rel="apple-touch-icon" href="./apple-touch-icon.png"/>
+<meta name="theme-color" content="#090f1a"/>
+<link rel="stylesheet" href="./styles.css"/>
+</head>
+<body>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">🫧</div>
+      <div>
+        <h1>Shadow Wash</h1>
+        <p>Bosch 7.0 kg • Threshold: <strong id="hdrThreshold">5</strong> clothes</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="settingsBtn" title="Settings &amp; Backup">⚙️</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle Dark/Light">☀️</button>
+    </div>
+  </header>
+
+  <div class="timer-bar" id="timerBar">
+    <div>🧺 <span id="timerLabel">Bosch Cycle</span> • <span class="timer-time" id="timerClock">45:00</span></div>
+    <div style="display:flex;gap:6px;">
+      <button class="mini-btn" id="timerToggleBtn">Pause</button>
+      <button class="mini-btn" id="timerStopBtn">Done</button>
+    </div>
+  </div>
+
+  <main class="stage">
+    <div class="container">
+
+      <!-- VIEW 1: LAUNDRY BAG -->
+      <section id="view-bag" class="view active">
+        <div class="kpi-row">
+          <div class="kpi"><div class="num" id="kpiTotal" style="color:var(--aqua)">0</div><div class="lbl">In Bag</div></div>
+          <div class="kpi"><div class="num" id="kpiReady" style="color:var(--emerald)">0</div><div class="lbl">Ready (≥5)</div></div>
+          <div class="kpi"><div class="num" id="kpiWaiting" style="color:var(--amber)">0</div><div class="lbl">Under 5</div></div>
+        </div>
+
+        <div id="notifStack" class="notif-stack"></div>
+
+        <div class="section-head">
+          <h2>Add Clothes to Laundry Bag</h2>
+          <button class="btn btn-soft btn-sm" id="openAddGarmentBtn">+ Custom Item</button>
+        </div>
+
+        <div class="search-row">
+          <input id="bagSearch" class="search-input" type="search" placeholder="Search code (ATG, NKE, DNM), brand, or colour..."/>
+        </div>
+        <div class="chip-scroll" id="bagChips"></div>
+        <div class="garment-list" id="bagGarmentList"></div>
+      </section>
+
+      <!-- VIEW 2: BATCHES & ALERTS -->
+      <section id="view-batches" class="view">
+        <div class="section-head">
+          <h2>Wash Batches &amp; Threshold Status</h2>
+          <span id="batchesSummary">0 active batches</span>
+        </div>
+        <div class="batch-grid" id="batchGrid"></div>
+      </section>
+
+      <!-- VIEW 3: FULL CLOSET DATABASE -->
+      <section id="view-closet" class="view">
+        <div class="section-head">
+          <h2>Project Wash Database</h2>
+          <span id="closetCount">33 garments</span>
+        </div>
+        <div class="search-row">
+          <input id="closetSearch" class="search-input" type="search" placeholder="Filter by code, fabric, brand, or rule (e.g. mesh, flat)..."/>
+          <button class="btn btn-primary btn-sm" id="openAddGarmentBtn2">+ Add</button>
+        </div>
+        <div class="chip-scroll" id="closetChips"></div>
+        <div class="garment-list" id="closetList"></div>
+      </section>
+
+      <!-- VIEW 4: HISTORY & BOSCH MAINTENANCE -->
+      <section id="view-history" class="view">
+        <div class="b-card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <div class="b-title">🫧 Bosch 7.0 kg Drum Clean Tracker</div>
+              <div class="b-specs" id="drumCleanText">0 / 20 washes since last Drum Clean</div>
+            </div>
+            <button class="btn btn-soft btn-sm" id="resetDrumBtn">Mark Cleaned</button>
+          </div>
+          <div style="height:8px;background:var(--soft);border-radius:99px;overflow:hidden;">
+            <div id="drumBar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--aqua),var(--emerald));transition:width .3s;"></div>
+          </div>
+          <div class="b-specs" style="margin-top:8px;">Baseline: Bosch Front Load Liquid (30–40 ml) • Cold 30°C longevity default • Use <strong>Water Plus</strong> if streaks appear.</div>
+        </div>
+
+        <div class="section-head">
+          <h2>Completed Wash History</h2>
+          <button class="btn btn-danger btn-sm" id="clearHistBtn">Clear Log</button>
+        </div>
+        <div id="historyList"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="bag">
+      <span class="ico">🧺</span><span>Laundry Bag</span>
+      <span class="tab-badge" id="badgeBag">0</span>
+    </button>
+    <button class="tab-btn" data-tab="batches">
+      <span class="ico">🫧</span><span>Batches</span>
+      <span class="tab-badge" id="badgeBatches">0</span>
+    </button>
+    <button class="tab-btn" data-tab="closet">
+      <span class="ico">👕</span><span>Closet DB</span>
+    </button>
+    <button class="tab-btn" data-tab="history">
+      <span class="ico">📋</span><span>History</span>
+    </button>
+  </nav>
+</div>
+
+<!-- WASH LAUNCH SHEET -->
+<div class="sheet-bg" id="washSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 id="wsTitle">Launch Bosch Cycle</h2>
+    <p class="sheet-sub" id="wsSub"></p>
+    <div class="bosch-panel" id="wsSpecs"></div>
+    <div class="checklist-box">
+      <h3>Pre-Wash Prep Checklist</h3>
+      <div id="wsPrepList"></div>
+    </div>
+    <div class="checklist-box">
+      <h3>Post-Wash Dry &amp; Iron Rules</h3>
+      <div id="wsDryList" style="font-size:0.8rem;color:var(--text);"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-emerald" id="wsConfirmBtn" style="flex:1;">Start Wash &amp; Timer</button>
+      <button class="btn btn-soft" id="wsCloseBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CUSTOM GARMENT SHEET -->
+<div class="sheet-bg" id="addSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>Register New Garment</h2>
+    <p class="sheet-sub">Saved directly to your device and immediately available in your Laundry Bag.</p>
+    <div class="field"><label>Material Code *</label><input id="agCode" placeholder="e.g. TSH-BLU-UNI-SLD"/></div>
+    <div class="field"><label>Brand *</label><input id="agBrand" placeholder="e.g. Uniqlo"/></div>
+    <div class="field"><label>Garment Description *</label><input id="agItem" placeholder="e.g. Navy Supima Cotton T-Shirt"/></div>
+    <div class="field">
+      <label>Wash Batch Category</label>
+      <select id="agBatch"></select>
+    </div>
+    <div class="field"><label>Fabric Blend</label><input id="agBlend" placeholder="e.g. 100% Cotton"/></div>
+    <div class="field"><label>Prep &amp; Wash Rules</label><input id="agPrep" placeholder="e.g. Turn inside out; no fabric softener"/></div>
+    <div class="field"><label>Dry &amp; Iron Protocol</label><input id="agDry" placeholder="e.g. Shade line-dry; low iron"/></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-primary" id="agSaveBtn" style="flex:1;">Save to Closet DB</button>
+      <button class="btn btn-soft" id="agCloseBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS & BACKUP SHEET -->
+<div class="sheet-bg" id="settingsSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>Shadow Wash Settings</h2>
+    <p class="sheet-sub">Tune your batch notification threshold, audio chime, and data backup.</p>
+    <div class="field">
+      <label>Full-Load Alert Threshold (clothes per category)</label>
+      <input id="setThreshold" type="number" min="2" max="12" value="5"/>
+    </div>
+    <div class="field" style="display:flex;align-items:center;justify-content:space-between;background:var(--card);padding:11px 12px;border-radius:12px;border:1px solid var(--border);">
+      <span style="font-size:0.84rem;font-weight:700;">🔔 Sound Chime on 5-Item Alert</span>
+      <input id="setChime" type="checkbox" style="width:18px;height:18px;accent-color:var(--aqua);"/>
+    </div>
+    <div class="field" style="display:flex;align-items:center;justify-content:space-between;background:var(--card);padding:11px 12px;border-radius:12px;border:1px solid var(--border);">
+      <span style="font-size:0.84rem;font-weight:700;">💧 Hard Water Mode (Remind Water Plus)</span>
+      <input id="setHardWater" type="checkbox" style="width:18px;height:18px;accent-color:var(--aqua);"/>
+    </div>
+    <div style="display:flex;gap:8px;margin:14px 0;">
+      <button class="btn btn-soft" id="exportBtn" style="flex:1;">⬇️ Export Backup</button>
+      <button class="btn btn-soft" id="importBtn" style="flex:1;">⬆️ Import Backup</button>
+      <input id="importFile" type="file" accept=".json" style="display:none;"/>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-danger btn-sm" id="clearBagBtn">Empty Laundry Bag</button>
+      <button class="btn btn-primary" id="setCloseBtn" style="flex:1;">Save &amp; Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
