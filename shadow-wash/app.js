@@ -330,7 +330,7 @@
         : `<span class="alert-badge badge-empty">EMPTY</span>`;
 
       const pills = info.items.map(it =>
-        `<span class="b-pill">${it.code}${it.qty > 1 ? ` ×${it.qty}` : ""} <button onclick="updateBagQty('${escAttr(it.code)}', -1)" title="Remove 1">×</button></span>`
+        `<span class="b-pill"><span>${escHtml(it.brand)} — ${escHtml(it.item)}${it.qty > 1 ? ` ×${it.qty}` : ""}</span> <button onclick="updateBagQty('${escAttr(it.code)}', -1)" title="Remove 1">×</button></span>`
       ).join("");
 
       return `
@@ -428,7 +428,7 @@
 
     const items = info.items;
     const checks = [];
-    const byFlag = (flag) => items.filter(i => (i.flags || []).includes(flag)).map(i => i.code);
+    const byFlag = (flag) => items.filter(i => (i.flags || []).includes(flag)).map(i => `${escHtml(i.brand)} — ${escHtml(i.item)}`);
     const insideItems = byFlag("inside-out");
     const noInsideItems = byFlag("no-inside-out");
     const handWashItems = byFlag("hand-wash");
@@ -479,7 +479,7 @@
       temp: b.temp,
       rpm: b.rpm,
       detergent: det,
-      codes: info.items.map(i => i.qty > 1 ? `${i.code} ×${i.qty}` : i.code),
+      codes: info.items.map(i => `${i.brand} — ${i.item}${i.qty > 1 ? ` ×${i.qty}` : ""}`),
       date: new Date().toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
     });
     state.washesSinceDrumClean += 1;
