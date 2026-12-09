@@ -284,6 +284,22 @@ html, body {
   border-radius: 13px; padding: 11px 12px; margin-bottom: 12px; font-size: 0.8rem; color: var(--text);
 }
 .overload-box strong { color: var(--rose); }
+.badge-split { background: rgba(56,189,248,0.22); color: var(--aqua); border: 1px solid rgba(56,189,248,0.50); }
+.alert-split {
+  background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(129,140,248,0.08));
+  border-color: rgba(56,189,248,0.55);
+}
+.split-loads-wrap { display: flex; flex-direction: column; gap: 9px; margin: 10px 0; }
+.split-load-card {
+  background: var(--elev); border: 1px solid var(--border); border-radius: 13px;
+  padding: 10px 11px; width: 100%; max-width: 100%;
+}
+.split-load-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  flex-wrap: wrap; margin-bottom: 5px;
+}
+.split-load-title { font-size: 0.82rem; font-weight: 800; color: var(--aqua); }
+.split-load-meta { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
 .b-head { display: flex; align-items: center; gap: 13px; margin-bottom: 10px; }
 .ring-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
 .ring-wrap svg { transform: rotate(-90deg); width: 54px; height: 54px; }

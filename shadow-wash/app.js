@@ -34,6 +34,7 @@
   let bagBatchFilter = "all";
   let closetBatchFilter = "all";
   let activeLaunchBatchId = null;
+  let activeLaunchLoadIdx = null;
   let activeEditCode = null;
 
   let timerInterval = null;
@@ -101,6 +102,36 @@
     if (weightKg <= 1.2) return "30 ml Bosch Liquid (Hard Water)";
     if (weightKg <= 2.4) return "35 ml Bosch Liquid (Hard Water)";
     return "40 ml Bosch Liquid (Hard Water)";
+  }
+
+  function computeAutoSplitLoads(items, maxWeightKg) {
+    const max = parseFloat(maxWeightKg) || 3.5;
+    const units = [];
+    (items || []).forEach(it => {
+      const w = getGarmentWeight(it);
+      for (let k = 0; k < (it.qty || 1); k++) units.push({ ...it, weightKg: w, qty: 1 });
+    });
+    if (!units.length) return [];
+    units.sort((a, b) => b.weightKg - a.weightKg);
+    const bins = [];
+    units.forEach(u => {
+      let target = bins.find(bin => bin.weightKg + u.weightKg <= max + 1e-6);
+      if (!target) {
+        target = { count: 0, weightKg: 0, map: {} };
+        bins.push(target);
+      }
+      target.count += 1;
+      target.weightKg = +(target.weightKg + u.weightKg).toFixed(3);
+      if (target.map[u.code]) target.map[u.code].qty += 1;
+      else target.map[u.code] = { ...u, qty: 1 };
+    });
+    return bins.map((bin, idx) => ({
+      loadNum: idx + 1,
+      totalLoads: bins.length,
+      count: bin.count,
+      weightKg: bin.weightKg,
+      items: Object.values(bin.map)
+    }));
   }
 
   function getBatchCounts() {
@@ -175,8 +206,10 @@
   window.updateBagQty = function (code, delta) {
     const garment = allGarments().find(g => g.code === code);
     if (!garment) return;
+    const batch = getBatch(garment.batchId);
     const prevInfo = getBatchCounts()[garment.batchId];
     const prevBatchCount = prevInfo.count;
+    const prevLoads = computeAutoSplitLoads(prevInfo.items, batch.maxWeightKg);
 
     const cur = state.bag[code] || 0;
     const next = Math.max(0, cur + delta);
@@ -186,14 +219,16 @@
 
     const newInfo = getBatchCounts()[garment.batchId];
     const newBatchCount = newInfo.count;
-    const batch = getBatch(garment.batchId);
+    const newLoads = computeAutoSplitLoads(newInfo.items, batch.maxWeightKg);
     const ws = getWeightStatus(newInfo.weightKg, batch.maxWeightKg);
     const T = state.threshold;
 
     if (delta > 0) {
-      if (ws.overloaded) {
+      if (newLoads.length > 1 && newLoads.length > prevLoads.length) {
         playChime("overload");
-        showToast(`🚨 <span><strong>OVERLOAD — Batch ${batch.num} (${batch.short})</strong>: ${newInfo.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg (+${ws.excessKg.toFixed(2)} kg over max) — split load!</span>`, "overload");
+        showToast(`🔀 <span><strong>Auto-Split — Batch ${batch.num} (${batch.short})</strong> reached ${newInfo.weightKg.toFixed(2)} kg (max ${ws.max.toFixed(1)} kg) → split into <strong>${newLoads.length} safe loads</strong>!</span>`, "overload");
+      } else if (newLoads.length > 1) {
+        showToast(`🔀 <span><strong>Batch ${batch.num} (${batch.short})</strong>: ${newInfo.weightKg.toFixed(2)} kg balanced across <strong>${newLoads.length} safe loads</strong>.</span>`, "ready");
       } else if (ws.nearMax) {
         showToast(`⚠️ <span><strong>Near Max — Batch ${batch.num} (${batch.short})</strong>: ${newInfo.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg (${ws.pct}%) • Keep drum ${batch.drumFill}.</span>`, "waiting");
       } else if (newBatchCount >= T && prevBatchCount < T) {
@@ -212,30 +247,31 @@
   function renderNotifications(counts) {
     const stack = document.getElementById("notifStack");
     const T = state.threshold;
-    const overloadedBatches = BATCHES.filter(b => getWeightStatus(counts[b.id].weightKg, b.maxWeightKg).overloaded);
-    const readyBatches = BATCHES.filter(b => counts[b.id].count >= T && !getWeightStatus(counts[b.id].weightKg, b.maxWeightKg).overloaded);
-    const waitingBatches = BATCHES.filter(b => counts[b.id].count > 0 && counts[b.id].count < T && !getWeightStatus(counts[b.id].weightKg, b.maxWeightKg).overloaded);
+    const splitBatches = BATCHES.filter(b => computeAutoSplitLoads(counts[b.id].items, b.maxWeightKg).length > 1);
+    const readyBatches = BATCHES.filter(b => counts[b.id].count >= T && computeAutoSplitLoads(counts[b.id].items, b.maxWeightKg).length <= 1);
+    const waitingBatches = BATCHES.filter(b => counts[b.id].count > 0 && counts[b.id].count < T && computeAutoSplitLoads(counts[b.id].items, b.maxWeightKg).length <= 1);
 
     let html = "";
 
-    if (overloadedBatches.length) {
-      const lines = overloadedBatches.map(b => {
+    if (splitBatches.length) {
+      const firstB = splitBatches[0];
+      const lines = splitBatches.map(b => {
         const info = counts[b.id];
-        const ws = getWeightStatus(info.weightKg, b.maxWeightKg);
-        return `<strong>Batch ${b.num} (${b.short}):</strong> ${info.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg (+${ws.excessKg.toFixed(2)} kg)`;
+        const loads = computeAutoSplitLoads(info.items, b.maxWeightKg);
+        return `<strong>Batch ${b.num} (${b.short}):</strong> ${info.weightKg.toFixed(2)} kg → <strong>${loads.length} safe loads</strong> (max ${b.maxWeightKg.toFixed(1)} kg each)`;
       }).join(" • ");
       html += `
-        <div class="alert-card alert-overload">
+        <div class="alert-card alert-split">
           <div class="alert-head">
             <div>
-              <div class="alert-title">🚨 Bosch 7.0 kg Load Overload Detected</div>
-              <div class="alert-sub">${lines}. Split into 2 washes to protect the drum, motor &amp; fabrics.</div>
+              <div class="alert-title">🔀 Auto-Split Loads Ready</div>
+              <div class="alert-sub">${lines}. Launch Load 1 now—remaining loads stay queued in your bag.</div>
             </div>
-            <span class="alert-badge badge-overload">${overloadedBatches.length} OVERLOAD</span>
+            <span class="alert-badge badge-split">AUTO-SPLIT</span>
           </div>
           <div class="alert-actions">
-            <button class="btn btn-danger btn-sm" onclick="switchTab('batches')">View &amp; Split Load</button>
-            <button class="btn btn-soft btn-sm" onclick="openWashSheet('${overloadedBatches[0].id}')">Inspect Batch ${overloadedBatches[0].num}</button>
+            <button class="btn btn-emerald btn-sm" onclick="openWashSheet('${firstB.id}', 0)">🫧 Launch B${firstB.num} Load 1</button>
+            <button class="btn btn-soft btn-sm" onclick="switchTab('batches')">View All Split Loads</button>
           </div>
         </div>`;
     }
@@ -299,7 +335,7 @@
           <div class="alert-head">
             <div>
               <div class="alert-title">🧺 Laundry Bag is Empty</div>
-              <div class="alert-sub">Tap <strong>+</strong> on any garment below to add dirty clothes. Dry weight &amp; Bosch 7.0 kg overload limits track automatically.</div>
+              <div class="alert-sub">Tap <strong>+</strong> on any garment below to add dirty clothes. Dry weight &amp; Bosch 7.0 kg auto-split limits track automatically.</div>
             </div>
           </div>
         </div>`;
@@ -352,29 +388,29 @@
 
   function renderBagView(counts) {
     const T = state.threshold;
-    let total = 0, totalWeight = 0, ready = 0, waiting = 0, overloaded = 0;
+    let total = 0, totalWeight = 0, ready = 0, waiting = 0, splitCount = 0;
     BATCHES.forEach(b => {
       const info = counts[b.id];
-      const ws = getWeightStatus(info.weightKg, b.maxWeightKg);
+      const loads = computeAutoSplitLoads(info.items, b.maxWeightKg);
       total += info.count;
       totalWeight += info.weightKg;
-      if (ws.overloaded) overloaded++;
+      if (loads.length > 1) splitCount++;
       if (info.count >= T) ready++;
       else if (info.count > 0) waiting++;
     });
     document.getElementById("kpiTotal").textContent = total;
     document.getElementById("kpiWeight").textContent = totalWeight.toFixed(2);
     document.getElementById("kpiReady").textContent = ready;
-    document.getElementById("kpiOverload").textContent = overloaded;
+    document.getElementById("kpiOverload").textContent = splitCount;
     document.getElementById("hdrThreshold").textContent = T;
 
     const badgeBag = document.getElementById("badgeBag");
     badgeBag.textContent = total;
-    badgeBag.className = "tab-badge" + (total > 0 ? " show" : "") + (overloaded === 0 && ready === 0 && waiting > 0 ? " amber" : "");
+    badgeBag.className = "tab-badge" + (total > 0 ? " show" : "") + (splitCount === 0 && ready === 0 && waiting > 0 ? " amber" : "");
 
     const badgeBatches = document.getElementById("badgeBatches");
-    badgeBatches.textContent = overloaded > 0 ? overloaded : (ready > 0 ? ready : waiting);
-    badgeBatches.className = "tab-badge" + ((overloaded + ready + waiting) > 0 ? " show" : "") + (overloaded === 0 && ready === 0 ? " amber" : "");
+    badgeBatches.textContent = splitCount > 0 ? splitCount : (ready > 0 ? ready : waiting);
+    badgeBatches.className = "tab-badge" + ((splitCount + ready + waiting) > 0 ? " show" : "") + (splitCount === 0 && ready === 0 ? " amber" : "");
 
     renderNotifications(counts);
     renderChips("bagChips", bagBatchFilter, "setBagFilter");
@@ -400,9 +436,9 @@
     document.getElementById("batchesSummary").textContent = `${activeCount} of ${BATCHES.length} active`;
 
     const sorted = [...BATCHES].sort((a, b) => {
-      const aOver = getWeightStatus(counts[a.id].weightKg, a.maxWeightKg).overloaded ? 1 : 0;
-      const bOver = getWeightStatus(counts[b.id].weightKg, b.maxWeightKg).overloaded ? 1 : 0;
-      if (bOver !== aOver) return bOver - aOver;
+      const aSplit = computeAutoSplitLoads(counts[a.id].items, a.maxWeightKg).length > 1 ? 1 : 0;
+      const bSplit = computeAutoSplitLoads(counts[b.id].items, b.maxWeightKg).length > 1 ? 1 : 0;
+      if (bSplit !== aSplit) return bSplit - aSplit;
       return counts[b.id].count - counts[a.id].count;
     });
     const circ = 2 * Math.PI * 22;
@@ -412,13 +448,15 @@
       const c = info.count;
       const w = info.weightKg;
       const ws = getWeightStatus(w, b.maxWeightKg);
+      const loads = computeAutoSplitLoads(info.items, b.maxWeightKg);
+      const isSplit = loads.length > 1;
       const pctRing = Math.min(1, c / T);
       const offset = circ * (1 - pctRing);
 
-      const status = ws.overloaded ? "overloaded" : (ws.nearMax ? "near-max" : (c >= T ? "ready" : (c > 0 ? "waiting" : "empty")));
-      const ringColor = ws.overloaded ? "var(--rose)" : (ws.nearMax ? "var(--amber)" : (c >= T ? "var(--emerald)" : (c > 0 ? "var(--amber)" : "var(--muted)")));
-      const badgeHtml = ws.overloaded
-        ? `<span class="alert-badge badge-overload">OVERLOAD (+${ws.excessKg.toFixed(2)} kg)</span>`
+      const status = isSplit ? "overloaded" : (ws.nearMax ? "near-max" : (c >= T ? "ready" : (c > 0 ? "waiting" : "empty")));
+      const ringColor = isSplit ? "var(--aqua)" : (ws.nearMax ? "var(--amber)" : (c >= T ? "var(--emerald)" : (c > 0 ? "var(--amber)" : "var(--muted)")));
+      const badgeHtml = isSplit
+        ? `<span class="alert-badge badge-split">AUTO-SPLIT (${loads.length} LOADS)</span>`
         : ws.nearMax
         ? `<span class="alert-badge badge-wait">NEAR MAX (${ws.pct}%)</span>`
         : c >= T
@@ -429,15 +467,33 @@
 
       const barClass = ws.overloaded ? "over" : (ws.nearMax ? "near" : "");
       const barWidth = Math.min(100, ws.pct);
-      const wtNote = ws.overloaded
-        ? `<div class="wt-note over">🚨 Overloaded by +${ws.excessKg.toFixed(2)} kg (max ${ws.max.toFixed(1)} kg • ${b.drumFill}) — split into 2 washes.</div>`
+      const wtNote = isSplit
+        ? `<div class="wt-note" style="color:var(--aqua);">🔀 Total ${w.toFixed(2)} kg exceeds ${ws.max.toFixed(1)} kg cap — auto-split into <strong>${loads.length} balanced loads</strong> below.</div>`
         : ws.nearMax
         ? `<div class="wt-note near">⚠️ Near Bosch max (${ws.pct}%) — keep drum ${b.drumFill}.</div>`
         : "";
 
-      const pills = info.items.map(it =>
+      const renderPills = (arr) => arr.map(it =>
         `<span class="b-pill"><span>${escHtml(it.brand)} — ${escHtml(it.item)}${it.qty > 1 ? ` ×${it.qty}` : ""} (${(it.weightKg * it.qty).toFixed(2)} kg)</span> <button onclick="updateBagQty('${escAttr(it.code)}', -1)" title="Remove 1">×</button></span>`
       ).join("");
+
+      const splitHtml = isSplit ? `<div class="split-loads-wrap">${loads.map((ld, idx) => {
+        const lws = getWeightStatus(ld.weightKg, b.maxWeightKg);
+        const ldet = getDetergentDose(ld.weightKg);
+        return `
+          <div class="split-load-card">
+            <div class="split-load-head">
+              <span class="split-load-title">🫧 Load ${ld.loadNum} of ${ld.totalLoads} (${ld.count} items)</span>
+              <span class="split-load-meta">${ld.weightKg.toFixed(2)} / ${lws.max.toFixed(1)} kg (${lws.pct}%)</span>
+            </div>
+            <div class="wt-bar-track" style="margin-bottom:6px;"><div class="wt-bar-fill ${lws.overloaded ? "over" : (lws.nearMax ? "near" : "")}" style="width:${Math.min(100, lws.pct)}%"></div></div>
+            <div class="b-specs" style="margin-bottom:6px;">${ldet}</div>
+            <div class="b-items-pills" style="margin:4px 0 8px;">${renderPills(ld.items)}</div>
+            <button class="btn btn-emerald btn-sm" onclick="openWashSheet('${b.id}', ${idx})">🫧 Launch Load ${ld.loadNum}</button>
+          </div>`;
+      }).join("")}</div>` : "";
+
+      const pills = !isSplit ? renderPills(info.items) : "";
 
       return `
         <div class="b-card ${status}">
@@ -466,10 +522,10 @@
             <div class="wt-bar-track"><div class="wt-bar-fill ${barClass}" style="width:${barWidth}%"></div></div>
             ${wtNote}
           </div>
-          ${pills ? `<div class="b-items-pills">${pills}</div>` : `<div class="b-specs" style="margin-bottom:8px;">No clothes from this batch in your bag yet.</div>`}
-          ${c > 0 && c < T && !ws.overloaded ? `<div class="mix-tip"><strong>Under-${T} Tip:</strong> ${b.combineNote}</div>` : ""}
+          ${isSplit ? splitHtml : (pills ? `<div class="b-items-pills">${pills}</div>` : `<div class="b-specs" style="margin-bottom:8px;">No clothes from this batch in your bag yet.</div>`)}
+          ${c > 0 && c < T && !isSplit ? `<div class="mix-tip"><strong>Under-${T} Tip:</strong> ${b.combineNote}</div>` : ""}
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${c > 0 ? `<button class="btn ${ws.overloaded ? "btn-danger" : (c >= T ? "btn-emerald" : "btn-amber")} btn-sm" onclick="openWashSheet('${b.id}')">${ws.overloaded ? "⚠️ Review Overloaded Load" : (c >= T ? "🫧 Launch Bosch Wash" : "Wash Light Load Now")}</button>` : ""}
+            ${c > 0 && !isSplit ? `<button class="btn ${c >= T ? "btn-emerald" : "btn-amber"} btn-sm" onclick="openWashSheet('${b.id}')">${c >= T ? "🫧 Launch Bosch Wash" : "Wash Light Load Now"}</button>` : ""}
             <button class="btn btn-soft btn-sm" onclick="setBagFilter('${b.id}');switchTab('bag');">+ Add Clothes</button>
           </div>
         </div>`;
@@ -523,22 +579,41 @@
     renderHistoryView();
   }
 
-  window.openWashSheet = (batchId) => {
-    activeLaunchBatchId = batchId;
+  function resolveLaunchLoad(batchId, loadIdx) {
     const info = getBatchCounts()[batchId];
     const b = getBatch(batchId);
-    const ws = getWeightStatus(info.weightKg, b.maxWeightKg);
-    const isFull = info.count >= state.threshold;
-    const det = getDetergentDose(info.weightKg);
+    const loads = computeAutoSplitLoads(info.items, b.maxWeightKg);
+    if (loadIdx !== null && loadIdx !== undefined && loads[loadIdx]) {
+      return { b, load: loads[loadIdx], isSplitLoad: loads.length > 1, totalLoads: loads.length };
+    }
+    return {
+      b,
+      load: { loadNum: 1, totalLoads: 1, count: info.count, weightKg: info.weightKg, items: info.items },
+      isSplitLoad: false,
+      totalLoads: loads.length
+    };
+  }
 
-    document.getElementById("wsTitle").textContent = `Batch ${b.num}: ${b.short}`;
-    document.getElementById("wsSub").textContent = `${info.count} clothes • ${info.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg (${ws.pct}%) • ${isFull ? "Full Load" : "Light Load"} • Est. ${b.durationMin} min`;
+  window.openWashSheet = (batchId, loadIdx = null) => {
+    activeLaunchBatchId = batchId;
+    activeLaunchLoadIdx = loadIdx;
+    const { b, load, isSplitLoad, totalLoads } = resolveLaunchLoad(batchId, loadIdx);
+    const ws = getWeightStatus(load.weightKg, b.maxWeightKg);
+    const isFull = load.count >= state.threshold;
+    const det = getDetergentDose(load.weightKg);
+
+    document.getElementById("wsTitle").textContent = isSplitLoad
+      ? `Batch ${b.num}: ${b.short} — Load ${load.loadNum} of ${totalLoads}`
+      : `Batch ${b.num}: ${b.short}`;
+    document.getElementById("wsSub").textContent = `${load.count} clothes • ${load.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg (${ws.pct}%) • ${isSplitLoad ? "Auto-Split Safe Load" : (isFull ? "Full Load" : "Light Load")} • Est. ${b.durationMin} min`;
 
     const warnEl = document.getElementById("wsOverloadWarn");
-    if (ws.overloaded) {
-      warnEl.innerHTML = `<div class="overload-box">🚨 <strong>Bosch Overload Warning (+${ws.excessKg.toFixed(2)} kg over max):</strong> This load is <strong>${info.weightKg.toFixed(2)} kg</strong>, exceeding the <strong>${ws.max.toFixed(1)} kg</strong> safe cap for <strong>${b.dial}</strong> (${b.drumFill}). Split into 2 smaller washes before starting the machine.</div>`;
+    if (isSplitLoad) {
+      warnEl.innerHTML = `<div class="overload-box" style="background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.45);"><strong style="color:var(--aqua);">🔀 Auto-Split Load ${load.loadNum} of ${totalLoads}:</strong> Launching this cycle clears <strong>only these ${load.count} items</strong> (${load.weightKg.toFixed(2)} kg) from your bag—the remaining load stays queued.</div>`;
+    } else if (ws.overloaded) {
+      warnEl.innerHTML = `<div class="overload-box">🚨 <strong>Bosch Overload Warning (+${ws.excessKg.toFixed(2)} kg over max):</strong> This load is <strong>${load.weightKg.toFixed(2)} kg</strong>, exceeding the <strong>${ws.max.toFixed(1)} kg</strong> safe cap for <strong>${b.dial}</strong> (${b.drumFill}). Use the Auto-Split loads in Batches to wash safely.</div>`;
     } else if (ws.nearMax) {
-      warnEl.innerHTML = `<div class="overload-box" style="background:rgba(251,191,36,0.14);border-color:rgba(251,191,36,0.50);"><strong style="color:var(--amber);">⚠️ Near Bosch Max (${ws.pct}%):</strong> Dry weight is ${info.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg. Keep drum ${b.drumFill} so clothes rinse freely.</div>`;
+      warnEl.innerHTML = `<div class="overload-box" style="background:rgba(251,191,36,0.14);border-color:rgba(251,191,36,0.50);"><strong style="color:var(--amber);">⚠️ Near Bosch Max (${ws.pct}%):</strong> Dry weight is ${load.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg. Keep drum ${b.drumFill} so clothes rinse freely.</div>`;
     } else {
       warnEl.innerHTML = "";
     }
@@ -546,11 +621,11 @@
     document.getElementById("wsSpecs").innerHTML = `
       <div class="bp-cell"><div class="k">Bosch Dial</div><div class="v">${b.dial}</div></div>
       <div class="bp-cell"><div class="k">Temp / Spin</div><div class="v">${b.temp} • ${b.rpm}</div></div>
-      <div class="bp-cell"><div class="k">Dry Weight &amp; Fill</div><div class="v" style="color:${ws.overloaded ? "var(--rose)" : (ws.nearMax ? "var(--amber)" : "var(--text)")}">${info.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg (${b.drumFill})</div></div>
+      <div class="bp-cell"><div class="k">Dry Weight &amp; Fill</div><div class="v" style="color:${ws.overloaded ? "var(--rose)" : (ws.nearMax ? "var(--amber)" : "var(--text)")}">${load.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg (${b.drumFill})</div></div>
       <div class="bp-cell"><div class="k">Detergent Dose</div><div class="v">${det}</div></div>
     `;
 
-    const items = info.items;
+    const items = load.items;
     const checks = [];
     const byFlag = (flag) => items.filter(i => (i.flags || []).includes(flag)).map(i => `${escHtml(i.brand)} — ${escHtml(i.item)}`);
     const insideItems = byFlag("inside-out");
@@ -562,6 +637,7 @@
     const noSoftItems = byFlag("no-softener");
 
     if (ws.overloaded) checks.push(`Split load first — remove at least ${ws.excessKg.toFixed(2)} kg to stay under ${ws.max.toFixed(1)} kg`);
+    if (isSplitLoad) checks.push(`Load ONLY these ${load.count} items: ${items.map(i => `${escHtml(i.brand)} — ${escHtml(i.item)}${i.qty > 1 ? ` ×${i.qty}` : ""}`).join(", ")}`);
     if (insideItems.length) checks.push(`Turn inside out (${insideItems.length}): ${insideItems.join(", ")}`);
     if (noInsideItems.length) checks.push(`Keep RIGHT-SIDE OUT (tag rule): ${noInsideItems.join(", ")}`);
     if (handWashItems.length) checks.push(`Hand-wash preferred (or ultra-gentle cold): ${handWashItems.join(", ")}`);
@@ -591,29 +667,33 @@
   document.getElementById("wsCloseBtn").onclick = () => document.getElementById("washSheet").classList.remove("open");
   document.getElementById("wsConfirmBtn").onclick = () => {
     if (!activeLaunchBatchId) return;
-    const info = getBatchCounts()[activeLaunchBatchId];
-    const b = getBatch(activeLaunchBatchId);
-    const det = getDetergentDose(info.weightKg);
+    const { b, load, isSplitLoad, totalLoads } = resolveLaunchLoad(activeLaunchBatchId, activeLaunchLoadIdx);
+    const det = getDetergentDose(load.weightKg);
+    const label = isSplitLoad ? `${b.short} (Load ${load.loadNum}/${totalLoads})` : b.short;
 
     state.history.unshift({
       batchNum: b.num,
-      batchShort: b.short,
-      count: info.count,
-      weightKg: +info.weightKg.toFixed(2),
+      batchShort: label,
+      count: load.count,
+      weightKg: +load.weightKg.toFixed(2),
       dial: b.dial,
       temp: b.temp,
       rpm: b.rpm,
       detergent: det,
-      codes: info.items.map(i => `${i.brand} — ${i.item}${i.qty > 1 ? ` ×${i.qty}` : ""}`),
+      codes: load.items.map(i => `${i.brand} — ${i.item}${i.qty > 1 ? ` ×${i.qty}` : ""}`),
       date: new Date().toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
     });
     state.washesSinceDrumClean += 1;
-    info.items.forEach(i => delete state.bag[i.code]);
+    load.items.forEach(i => {
+      const rem = (state.bag[i.code] || 0) - (i.qty || 1);
+      if (rem <= 0) delete state.bag[i.code];
+      else state.bag[i.code] = rem;
+    });
     saveState();
 
     document.getElementById("washSheet").classList.remove("open");
-    startCycleTimer(`Batch ${b.num} (${b.short})`, b.durationMin * 60);
-    showToast(`🫧 <span>Wash started for <strong>Batch ${b.num}</strong> — ${info.count} items (${info.weightKg.toFixed(2)} kg) cleared from bag!</span>`, "ready");
+    startCycleTimer(`Batch ${b.num} (${label})`, b.durationMin * 60);
+    showToast(`🫧 <span>Wash started for <strong>Batch ${b.num} ${isSplitLoad ? `Load ${load.loadNum}` : ""}</strong> — ${load.count} items (${load.weightKg.toFixed(2)} kg) cleared from bag!</span>`, "ready");
     renderAll();
   };
 
