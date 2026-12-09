@@ -1,4 +1,4 @@
-const CACHE_VERSION = "shadow-wash-v1.1.2";
+const CACHE_VERSION = "shadow-wash-v1.1.3";
 const ASSETS = [
   "./",
   "./index.html",

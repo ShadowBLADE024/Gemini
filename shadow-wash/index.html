@@ -194,7 +194,10 @@
       <span style="font-size:0.84rem;font-weight:700;">💧 Hard Water Mode (Remind Water Plus)</span>
       <input id="setHardWater" type="checkbox" style="width:18px;height:18px;accent-color:var(--aqua);"/>
     </div>
-    <div style="display:flex;gap:8px;margin:14px 0;">
+    <div style="display:flex;gap:8px;margin:14px 0 8px;">
+      <button class="btn btn-soft" id="forceUpdateBtn" style="flex:1;">🔄 Force Update App (Keeps Saved Data)</button>
+    </div>
+    <div style="display:flex;gap:8px;margin:0 0 14px;">
       <button class="btn btn-soft" id="exportBtn" style="flex:1;">⬇️ Export Backup</button>
       <button class="btn btn-soft" id="importBtn" style="flex:1;">⬆️ Import Backup</button>
       <input id="importFile" type="file" accept=".json" style="display:none;"/>
