@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Shadow Wash"/>
 <link rel="apple-touch-icon" href="./apple-touch-icon.png"/>
 <meta name="theme-color" content="#090f1a"/>
-<link rel="stylesheet" href="./styles.css?v=1.1.8"/>
+<link rel="stylesheet" href="./styles.css?v=2"/>
 </head>
 <body>
 <div class="toast-wrap" id="toastWrap"></div>
@@ -46,8 +46,9 @@
       <section id="view-bag" class="view active">
         <div class="kpi-row">
           <div class="kpi"><div class="num" id="kpiTotal" style="color:var(--aqua)">0</div><div class="lbl">In Bag</div></div>
-          <div class="kpi"><div class="num" id="kpiReady" style="color:var(--emerald)">0</div><div class="lbl">Ready (≥5)</div></div>
-          <div class="kpi"><div class="num" id="kpiWaiting" style="color:var(--amber)">0</div><div class="lbl">Under 5</div></div>
+          <div class="kpi"><div class="num" id="kpiWeight" style="color:var(--indigo)">0.00</div><div class="lbl">Dry Wt (kg)</div></div>
+          <div class="kpi"><div class="num" id="kpiReady" style="color:var(--emerald)">0</div><div class="lbl">Wash Ready</div></div>
+          <div class="kpi"><div class="num" id="kpiOverload" style="color:var(--rose)">0</div><div class="lbl">Overloaded</div></div>
         </div>
 
         <div id="notifStack" class="notif-stack"></div>
@@ -100,7 +101,7 @@
           <div style="height:8px;background:var(--soft);border-radius:99px;overflow:hidden;">
             <div id="drumBar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--aqua),var(--emerald));transition:width .3s;"></div>
           </div>
-          <div class="b-specs" style="margin-top:8px;">Soft-Water Baseline: Bosch Front Load Liquid (15–20 ml light / 25 ml max full) • Cold 30°C • Cap spin at 600–800 rpm • Use <strong>Water Plus</strong> on darks &amp; cottons.</div>
+          <div class="b-specs" style="margin-top:8px;">Softened Water Default: <strong>15 ml</strong> (≤1.2 kg) • <strong>20 ml</strong> (≤2.4 kg) • <strong>25 ml max</strong> (&gt;2.4 kg) + <strong>Water Plus ON</strong>. Switch to Hard Water (30–40 ml) anytime in ⚙️ Settings.</div>
         </div>
 
         <div class="section-head">
@@ -137,6 +138,7 @@
     <div class="sheet-handle"></div>
     <h2 id="wsTitle">Launch Bosch Cycle</h2>
     <p class="sheet-sub" id="wsSub"></p>
+    <div id="wsOverloadWarn"></div>
     <div class="bosch-panel" id="wsSpecs"></div>
     <div class="checklist-box">
       <h3>Pre-Wash Prep Checklist</h3>
@@ -166,6 +168,19 @@
       <label>Wash Batch Category</label>
       <select id="agBatch"></select>
     </div>
+    <div class="field">
+      <label>Quick Dry-Weight Preset</label>
+      <select id="agWeightPreset">
+        <option value="0.09">Boxers / Briefs / Balaclava (0.09 kg)</option>
+        <option value="0.20" selected>T-Shirt / Athletic Shorts (0.20 kg)</option>
+        <option value="0.30">Windbreaker / Modal Top (0.30 kg)</option>
+        <option value="0.48">Joggers / Fleece / Lounge Bottoms (0.48 kg)</option>
+        <option value="0.74">Jeans / Cargo Pants (0.74 kg)</option>
+        <option value="0.45">Bath Towel (0.45 kg)</option>
+        <option value="custom">Custom Weight (kg)...</option>
+      </select>
+    </div>
+    <div class="field"><label>Dry Weight (kg) *</label><input id="agWeight" type="number" step="0.01" min="0.02" max="3.00" value="0.20"/></div>
     <div class="field"><label>Fabric Blend</label><input id="agBlend" placeholder="e.g. 100% Cotton"/></div>
     <div class="field"><label>Prep &amp; Wash Rules</label><input id="agPrep" placeholder="e.g. Turn inside out; no fabric softener"/></div>
     <div class="field"><label>Dry &amp; Iron Protocol</label><input id="agDry" placeholder="e.g. Shade line-dry; low iron"/></div>
@@ -188,6 +203,7 @@
       <label>Wash Batch Category</label>
       <select id="egBatch"></select>
     </div>
+    <div class="field"><label>Dry Weight (kg)</label><input id="egWeight" type="number" step="0.01" min="0.02" max="3.00"/></div>
     <div class="field"><label>Fabric Blend</label><input id="egBlend"/></div>
     <div class="field"><label>Prep &amp; Wash Rules</label><input id="egPrep"/></div>
     <div class="field"><label>Dry &amp; Iron Protocol</label><input id="egDry"/></div>
@@ -213,9 +229,12 @@
       <span style="font-size:0.84rem;font-weight:700;">🔔 Sound Chime on 5-Item Alert</span>
       <input id="setChime" type="checkbox" style="width:18px;height:18px;accent-color:var(--aqua);"/>
     </div>
-    <div class="field" style="display:flex;align-items:center;justify-content:space-between;background:var(--card);padding:11px 12px;border-radius:12px;border:1px solid var(--border);">
-      <span style="font-size:0.84rem;font-weight:700;">💧 Hard Water Mode (Remind Water Plus)</span>
-      <input id="setHardWater" type="checkbox" style="width:18px;height:18px;accent-color:var(--aqua);"/>
+    <div class="field" style="background:var(--card);padding:11px 12px;border-radius:12px;border:1px solid var(--border);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span style="font-size:0.84rem;font-weight:700;">💧 Softened Water Mode (Default)</span>
+        <input id="setSoftWater" type="checkbox" style="width:18px;height:18px;accent-color:var(--aqua);"/>
+      </div>
+      <div id="waterModeDesc" style="font-size:0.72rem;color:var(--muted);margin-top:4px;">ON: 15 ml (≤1.2 kg) • 20 ml (≤2.4 kg) • 25 ml max (&gt;2.4 kg) + Water Plus ON. Turn OFF for Hard Water Mode (30–40 ml).</div>
     </div>
     <div style="display:flex;gap:8px;margin:14px 0 8px;">
       <button class="btn btn-soft" id="forceUpdateBtn" style="flex:1;">🔄 Force Update App (Keeps Saved Data)</button>
@@ -232,7 +251,7 @@
   </div>
 </div>
 
-<script src="./data.js?v=1.1.8"></script>
-<script src="./app.js?v=1.1.8"></script>
+<script src="./data.js?v=2"></script>
+<script src="./app.js?v=2"></script>
 </body>
 </html>
