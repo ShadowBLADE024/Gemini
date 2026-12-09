@@ -7,6 +7,8 @@
     "flat-dry": ["Flat Dry Only", "gold"],
     "zip-closed": ["Zip Closed", "info"],
     "inside-out": ["Inside Out", ""],
+    "no-inside-out": ["Do NOT Turn Inside Out", "warn"],
+    "hand-wash": ["Hand Wash / Ultra-Gentle", "warn"],
     "tie-drawstring": ["Tie Drawstring", ""],
     "no-iron-print": ["No Iron Print", "gold"],
     "do-not-iron": ["Do Not Iron", "warn"],
@@ -418,12 +420,16 @@
     const checks = [];
     const byFlag = (flag) => items.filter(i => (i.flags || []).includes(flag)).map(i => i.code);
     const insideItems = byFlag("inside-out");
+    const noInsideItems = byFlag("no-inside-out");
+    const handWashItems = byFlag("hand-wash");
     const meshItems = byFlag("mesh-bag");
     const zipItems = byFlag("zip-closed");
     const drawItems = byFlag("tie-drawstring");
     const noSoftItems = byFlag("no-softener");
 
     if (insideItems.length) checks.push(`Turn inside out (${insideItems.length}): ${insideItems.join(", ")}`);
+    if (noInsideItems.length) checks.push(`Keep RIGHT-SIDE OUT (tag rule): ${noInsideItems.join(", ")}`);
+    if (handWashItems.length) checks.push(`Hand-wash preferred (or ultra-gentle cold): ${handWashItems.join(", ")}`);
     if (meshItems.length) checks.push(`Place inside mesh laundry bag: ${meshItems.join(", ")}`);
     if (zipItems.length) checks.push(`Zip & fasten closed: ${zipItems.join(", ")}`);
     if (drawItems.length) checks.push(`Tie drawstrings in a loose bow: ${drawItems.join(", ")}`);
