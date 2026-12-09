@@ -2,74 +2,74 @@ window.SHADOW_WASH_DATA = {
   BATCHES: [
     {
       id: "batch-1", num: 1, short: "Activewear", name: "Performance Synthetics & Activewear",
-      color: "#38bdf8", dial: "Synthetics / Gentle Wash", temp: "30°C (Cold)", rpm: "600–800 rpm",
-      maxWeightKg: 3.5, drumFill: "~50% full",
-      detergentFull: "25 ml max Bosch Liquid (Soft Water)", detergentLight: "15–20 ml Bosch Liquid (Soft Water)",
+      color: "#38bdf8", dial: "Sportswear (or Synthetics 4kg)", temp: "30°C (Cold)", rpm: "600–800 rpm",
+      maxWeightKg: 2.0, drumFill: "~30–40% full",
+      detergentFull: "20 ml Bosch Liquid (Soft Water)", detergentLight: "15 ml Bosch Liquid (Soft Water)",
       softener: "Strictly NO Fabric Softener", noSoftener: true, durationMin: 45,
-      summary: "Softeners coat fibers and destroy moisture-wicking, Dri-FIT, Coolmax, microfiber, and HYPRWicking finishes.",
-      combineNote: "Best washed alone; if under 5 items, can safely combine with Batch 2 (Darks Delicate) on Gentle Wash 30°C / 600–800 rpm with ZERO softener—only if all zippers are closed and microfiber is kept away from linty cottons."
+      summary: "Bosch Sportswear (2.0 kg max) gently rinses sweat from Dri-FIT, polyester, and HYPRWicking fabrics without coating fibers. Use Synthetics (4.0 kg) only if running a heavier single load.",
+      combineNote: "Best washed alone on Sportswear (2.0 kg). If under 5 items, can combine with Batch 2 on Delicates / Silk (2.0 kg max, 30°C, ZERO softener) with all zippers closed."
     },
     {
       id: "batch-2", num: 2, short: "Darks Delicate", name: "Darks — Stretch, Modal & Graphic Tees",
-      color: "#818cf8", dial: "Gentle Wash (Water Plus ON)", temp: "30°C (Cold)", rpm: "600–800 rpm",
+      color: "#818cf8", dial: "Delicates / Silk (Water Plus ON)", temp: "30°C (Cold)", rpm: "600–800 rpm",
       maxWeightKg: 2.0, drumFill: "~30–40% full",
-      detergentFull: "25 ml max Bosch Liquid (Soft Water)", detergentLight: "15–20 ml Bosch Liquid (Soft Water)",
+      detergentFull: "20 ml Bosch Liquid (Soft Water)", detergentLight: "15 ml Bosch Liquid (Soft Water)",
       softener: "Skip Fabric Softener", noSoftener: true, durationMin: 45,
-      summary: "Protects elastane, Lycra, modal, TENCEL™, embroidered/flocked decals, and heavy dark graphic prints from pilling and cracking.",
-      combineNote: "Can safely absorb Batch 3 (Dark Cottons) if under 5 items, using Batch 2's gentler 30°C / 600–800 rpm setting, Water Plus ON, and no softener—keep total weight under 2.0 kg."
+      summary: "Switched from Gentle Wash (1.0 kg cap) to Delicates / Silk (2.0 kg max) to double safe capacity while protecting modal, elastane, TENCEL™, and graphic prints. Reserve Gentle Wash (1.0 kg) for tiny 1–4 piece ultra-delicate loads.",
+      combineNote: "Can absorb Batch 3 (Dark Cottons) if under 5 items on Delicates / Silk 30°C / 600–800 rpm with Water Plus ON—keep total weight under 2.0 kg (auto-splits above 2.0 kg)."
     },
     {
       id: "batch-3", num: 3, short: "Darks Cotton", name: "Darks — Standard Cotton & Fleece",
-      color: "#a78bfa", dial: "Daily Wash / Cottons (Water Plus ON)", temp: "30°C (40°C max)", rpm: "600–800 rpm",
-      maxWeightKg: 4.0, drumFill: "~50–60% full",
+      color: "#a78bfa", dial: "Daily Wash (Water Plus ON)", temp: "30°C (40°C max)", rpm: "600–800 rpm",
+      maxWeightKg: 3.5, drumFill: "~50% full",
       detergentFull: "25 ml max Bosch Liquid (Soft Water)", detergentLight: "15–20 ml Bosch Liquid (Soft Water)",
       softener: "Skip (Mandatory if Coolmax in load)", noSoftener: true, durationMin: 60,
-      summary: "Turn inside out to minimize fleece pilling and preserve deep black dye; cap spin at 600–800 rpm for softer cotton feel.",
-      combineNote: "If under 5 items, safely combine into Batch 2 (Darks Delicate) on Gentle Wash 30°C / 600–800 rpm (respecting 2.0 kg delicate cap)."
+      summary: "Bosch Daily Wash is capped at 3.5 kg (use Cottons for 4.0 kg). Turn inside out to minimize fleece pilling and preserve deep black dye; cap spin at 600–800 rpm.",
+      combineNote: "If under 5 items, safely combine into Batch 2 (Darks Delicate) on Delicates / Silk 30°C / 600–800 rpm (respecting 2.0 kg delicate cap)."
     },
     {
       id: "batch-4", num: 4, short: "Reds & Earth", name: "Reds, Burgundy & Earth Tones",
-      color: "#fb7185", dial: "Daily Wash / Gentle Wash", temp: "30°C (Cold)", rpm: "600–800 rpm",
-      maxWeightKg: 4.0, drumFill: "~50–60% full",
+      color: "#fb7185", dial: "Daily Wash (Water Plus ON)", temp: "30°C (Cold)", rpm: "600–800 rpm",
+      maxWeightKg: 3.5, drumFill: "~50% full",
       detergentFull: "25 ml max Bosch Liquid (Soft Water)", detergentLight: "15–20 ml Bosch Liquid (Soft Water)",
-      softener: "Skip Fabric Softener", noSoftener: true, durationMin: 50,
-      summary: "Color-bleed precaution for reds, burgundy, terracotta, browns, plum, and turquoise modal tops—keep strictly away from whites and light greys.",
-      combineNote: "Never mix with Whites or Lights. If urgent and under 5 items, can run with dark cottons (Batch 3) at 30°C cold."
+      softener: "Skip Fabric Softener", noSoftener: true, durationMin: 55,
+      summary: "Bosch Daily Wash (3.5 kg max) prevents color bleed on reds, burgundy, terracotta, browns, plum, and turquoise modal tops. For modal-only loads, use Delicates / Silk (2.0 kg).",
+      combineNote: "Never mix with Whites or Lights. All 11 items (~2.45 kg) fit in one 3.5 kg Daily Wash load; if urgent and under 5 items, can run with Batch 3 at 30°C cold."
     },
     {
       id: "batch-5", num: 5, short: "Lights & Greys", name: "Lights, Greys & Neutrals",
-      color: "#94a3b8", dial: "Gentle / Daily Wash", temp: "30°C (Cold)", rpm: "600–800 rpm",
-      maxWeightKg: 3.5, drumFill: "~50% full",
-      detergentFull: "25 ml max Bosch Liquid (Soft Water)", detergentLight: "15–20 ml Bosch Liquid (Soft Water)",
-      softener: "Skip Fabric Softener", noSoftener: true, durationMin: 50,
-      summary: "Prevents grey dulling and protects light-blue/grey CK stretch underwear, modal loungewear, and graphic tees.",
-      combineNote: "Keep away from Reds, Dark Blacks, and Denim. If under 5 items, run a light 15 ml load or Super 30 min cycle."
+      color: "#94a3b8", dial: "Delicates / Silk (or Daily 3.5kg)", temp: "30°C (Cold)", rpm: "600–800 rpm",
+      maxWeightKg: 2.0, drumFill: "~30–40% full",
+      detergentFull: "20 ml Bosch Liquid (Soft Water)", detergentLight: "15 ml Bosch Liquid (Soft Water)",
+      softener: "Skip Fabric Softener", noSoftener: true, durationMin: 45,
+      summary: "Delicates / Silk (2.0 kg max) fits all 11 light/grey items (~1.58 kg) in one load while protecting CK stretch underwear, Blue Marl modal top, and graphic tees.",
+      combineNote: "Keep away from Reds, Dark Blacks, and Denim. If under 5 items, run Super 15/30 min (2.0 kg max) with 15 ml detergent."
     },
     {
       id: "batch-6", num: 6, short: "Whites Only", name: "Whites Only",
-      color: "#f8fafc", dial: "Daily Wash", temp: "30°C (Cold)", rpm: "600–800 rpm",
-      maxWeightKg: 4.0, drumFill: "~50–60% full",
-      detergentFull: "25 ml max Bosch Liquid (Soft Water)", detergentLight: "15 ml Bosch Liquid (Soft Water)",
-      softener: "Skip Fabric Softener", noSoftener: true, durationMin: 50,
-      summary: "Wash strictly with whites to prevent greying; protect red decals inside out.",
-      combineNote: "NEVER mix with colored or dark clothes. With 2 white tees in closet, use Super 30 min with 15 ml detergent."
+      color: "#f8fafc", dial: "Super 15/30 min (or Daily 3.5kg)", temp: "30°C (Cold)", rpm: "600–800 rpm",
+      maxWeightKg: 2.0, drumFill: "~30% full",
+      detergentFull: "15–20 ml Bosch Liquid (Soft Water)", detergentLight: "15 ml Bosch Liquid (Soft Water)",
+      softener: "Skip Fabric Softener", noSoftener: true, durationMin: 30,
+      summary: "Super 15/30 min (2.0 kg max) is ideal for your 2 white graphic tees (0.40 kg total)—wash strictly with whites inside out to protect red decals.",
+      combineNote: "NEVER mix with colored or dark clothes. Use Super 30 min with 15 ml detergent; switch to Daily Wash (3.5 kg) only if adding more whites later."
     },
     {
       id: "batch-7", num: 7, short: "Denim & Cargo", name: "Denim & Heavy Cargo (Separate)",
-      color: "#f59e0b", dial: "Jeans / Dark Wash (Water Plus ON)", temp: "30°C (Cold)", rpm: "800 rpm",
-      maxWeightKg: 3.5, drumFill: "~50% full (3–4 pairs max)",
+      color: "#f59e0b", dial: "Jeans (Water Plus ON)", temp: "30°C (Cold)", rpm: "800 rpm",
+      maxWeightKg: 3.0, drumFill: "~45% full (max 4 pairs)",
       detergentFull: "25 ml max Bosch Liquid (Soft Water)", detergentLight: "15–20 ml Bosch Liquid (Soft Water)",
       softener: "Skip (protects 1–2% elastane)", noSoftener: true, durationMin: 60,
-      summary: "Heavy cotton twill & indigo denim bleed dye and abrade delicate fabrics—always wash separately inside out with zippers closed (max 3–4 pairs).",
-      combineNote: "NEVER wash with modal, loungewear, or light colors. 2–4 heavy bottoms already form a complete Bosch Jeans load."
+      summary: "Bosch Jeans mode is strictly 3.0 kg max (4 pairs ≈ 2.96 kg; a 5th pair auto-splits into 2 loads). Always wash separately inside out with zippers closed.",
+      combineNote: "NEVER wash with modal, loungewear, or light colors. 2–4 heavy bottoms form a complete Bosch Jeans load."
     },
     {
       id: "batch-8", num: 8, short: "Towels", name: "Towels (Cotton Terry — Separate)",
-      color: "#14b8a6", dial: "Daily Wash / Cottons (Water Plus ON)", temp: "40°C (Warm)", rpm: "800 rpm",
+      color: "#14b8a6", dial: "Cottons (Water Plus ON)", temp: "40°C (Warm)", rpm: "800 rpm",
       maxWeightKg: 4.0, drumFill: "~50–60% full",
       detergentFull: "25 ml max Bosch Liquid (Soft Water)", detergentLight: "15–20 ml Bosch Liquid (Soft Water)",
       softener: "Strictly NO Fabric Softener", noSoftener: true, durationMin: 65,
-      summary: "Fabric softener coats cotton terry loops and destroys absorbency; wash separately from dark clothes to prevent lint transfer.",
+      summary: "Bosch Cottons (4.0 kg max) or AllergyPlus (4.0 kg) gives terry towels thorough rinsing without fabric softener so absorbency stays high.",
       combineNote: "NEVER wash with microfiber or dark tees (lint transfer). 2–3 bath/hand towels form a complete dedicated towel load."
     }
   ],
