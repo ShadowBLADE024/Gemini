@@ -21,6 +21,7 @@
   const defaultState = {
     bag: {},
     customGarments: [],
+    garmentEdits: {},
     history: [],
     washesSinceDrumClean: 0,
     threshold: 5,
@@ -33,6 +34,7 @@
   let bagBatchFilter = "all";
   let closetBatchFilter = "all";
   let activeLaunchBatchId = null;
+  let activeEditCode = null;
 
   let timerInterval = null;
   let timerRemainingSec = 0;
@@ -46,6 +48,7 @@
         ...raw,
         bag: raw.bag || {},
         customGarments: raw.customGarments || [],
+        garmentEdits: raw.garmentEdits || {},
         history: raw.history || []
       };
     } catch {
@@ -58,7 +61,13 @@
   }
 
   function allGarments() {
-    return [...state.customGarments, ...DEFAULT_GARMENTS];
+    const edits = state.garmentEdits || {};
+    const builtins = DEFAULT_GARMENTS.map(g => edits[g.code] ? { ...g, ...edits[g.code], code: g.code } : g);
+    return [...state.customGarments, ...builtins];
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
   function getBatch(id) {
@@ -231,13 +240,14 @@
       <div class="g-card ${qty > 0 ? "in-bag" : ""}">
         <div class="g-info">
           <div class="g-top">
-            <span class="g-code">${g.code}</span>
+            <span class="g-code">${escHtml(g.code)}</span>
             <span class="g-batch-dot" style="background:${batch.color}"></span>
             <span class="g-batch-lbl">B${batch.num} • ${batch.short}</span>
+            <button class="edit-btn" onclick="openEditSheet('${safeCode}')" title="Edit garment name or details">✏️ Edit</button>
           </div>
-          <div class="g-title">${g.brand} — ${g.item}</div>
-          <div class="g-meta">${g.blend}</div>
-          ${showDetails ? `<div class="g-meta" style="margin-top:4px;color:var(--text);opacity:0.88;"><strong>Prep:</strong> ${g.prep}</div><div class="g-meta" style="color:var(--text);opacity:0.82;"><strong>Dry/Iron:</strong> ${g.dryIron}</div>` : ""}
+          <div class="g-title">${escHtml(g.brand)} — ${escHtml(g.item)}</div>
+          <div class="g-meta">${escHtml(g.blend)}</div>
+          ${showDetails ? `<div class="g-meta" style="margin-top:4px;color:var(--text);opacity:0.88;"><strong>Prep:</strong> ${escHtml(g.prep)}</div><div class="g-meta" style="color:var(--text);opacity:0.82;"><strong>Dry/Iron:</strong> ${escHtml(g.dryIron)}</div>` : ""}
           ${flagsHtml ? `<div class="flag-row">${flagsHtml}</div>` : ""}
         </div>
         <div class="stepper">
@@ -557,7 +567,83 @@
     saveState();
     ["agCode", "agBrand", "agItem", "agBlend", "agPrep", "agDry"].forEach(id => { document.getElementById(id).value = ""; });
     document.getElementById("addSheet").classList.remove("open");
-    showToast(`✅ Added <strong>${code}</strong> to Batch ${b.num}.`, "ready");
+    showToast(`✅ Added <strong>${escHtml(code)}</strong> to Batch ${b.num}.`, "ready");
+    renderAll();
+  };
+
+  window.openEditSheet = (code) => {
+    const g = allGarments().find(x => x.code === code);
+    if (!g) return;
+    activeEditCode = code;
+    const isCustom = state.customGarments.some(x => x.code === code);
+    const isEdited = !!(state.garmentEdits && state.garmentEdits[code]);
+
+    document.getElementById("egCodeSub").textContent = `Code: ${code}`;
+    document.getElementById("egBatch").innerHTML = BATCHES.map(b =>
+      `<option value="${b.id}">Batch ${b.num}: ${b.name}</option>`
+    ).join("");
+    document.getElementById("egItem").value = g.item || "";
+    document.getElementById("egBrand").value = g.brand || "";
+    document.getElementById("egBatch").value = g.batchId;
+    document.getElementById("egBlend").value = g.blend || "";
+    document.getElementById("egPrep").value = g.prep || "";
+    document.getElementById("egDry").value = g.dryIron || "";
+
+    const resetBtn = document.getElementById("egResetBtn");
+    if (isCustom) {
+      resetBtn.textContent = "Delete";
+      resetBtn.style.display = "inline-flex";
+    } else if (isEdited) {
+      resetBtn.textContent = "Reset Default";
+      resetBtn.style.display = "inline-flex";
+    } else {
+      resetBtn.style.display = "none";
+    }
+    document.getElementById("editSheet").classList.add("open");
+  };
+
+  document.getElementById("egCloseBtn").onclick = () => document.getElementById("editSheet").classList.remove("open");
+  document.getElementById("egSaveBtn").onclick = () => {
+    if (!activeEditCode) return;
+    const item = document.getElementById("egItem").value.trim();
+    const brand = document.getElementById("egBrand").value.trim();
+    if (!item || !brand) return showToast("⚠️ Name and Brand cannot be empty.", "waiting");
+
+    const patch = {
+      item,
+      brand,
+      batchId: document.getElementById("egBatch").value,
+      blend: document.getElementById("egBlend").value.trim() || "Not specified",
+      prep: document.getElementById("egPrep").value.trim() || "Wash inside out with similar colours.",
+      dryIron: document.getElementById("egDry").value.trim() || "Shade line-dry."
+    };
+
+    const customIdx = state.customGarments.findIndex(x => x.code === activeEditCode);
+    if (customIdx >= 0) {
+      state.customGarments[customIdx] = { ...state.customGarments[customIdx], ...patch };
+    } else {
+      if (!state.garmentEdits) state.garmentEdits = {};
+      state.garmentEdits[activeEditCode] = patch;
+    }
+    saveState();
+    document.getElementById("editSheet").classList.remove("open");
+    showToast(`✅ Updated <strong>${escHtml(brand)} — ${escHtml(item)}</strong>`, "ready");
+    renderAll();
+  };
+
+  document.getElementById("egResetBtn").onclick = () => {
+    if (!activeEditCode) return;
+    const customIdx = state.customGarments.findIndex(x => x.code === activeEditCode);
+    if (customIdx >= 0) {
+      state.customGarments.splice(customIdx, 1);
+      delete state.bag[activeEditCode];
+      showToast(`🗑️ Deleted custom item <strong>${escHtml(activeEditCode)}</strong>.`);
+    } else if (state.garmentEdits && state.garmentEdits[activeEditCode]) {
+      delete state.garmentEdits[activeEditCode];
+      showToast(`↩️ Reset <strong>${escHtml(activeEditCode)}</strong> to default.`);
+    }
+    saveState();
+    document.getElementById("editSheet").classList.remove("open");
     renderAll();
   };
 

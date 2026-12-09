@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Shadow Wash"/>
 <link rel="apple-touch-icon" href="./apple-touch-icon.png"/>
 <meta name="theme-color" content="#090f1a"/>
-<link rel="stylesheet" href="./styles.css?v=1.1.6"/>
+<link rel="stylesheet" href="./styles.css?v=1.1.7"/>
 </head>
 <body>
 <div class="toast-wrap" id="toastWrap"></div>
@@ -176,6 +176,29 @@
   </div>
 </div>
 
+<!-- EDIT GARMENT SHEET -->
+<div class="sheet-bg" id="editSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>Edit Garment</h2>
+    <p class="sheet-sub" id="egCodeSub"></p>
+    <div class="field"><label>Garment Name / Description *</label><input id="egItem" placeholder="e.g. Dark Blue Denim Jeans"/></div>
+    <div class="field"><label>Brand *</label><input id="egBrand" placeholder="e.g. Jack &amp; Jones"/></div>
+    <div class="field">
+      <label>Wash Batch Category</label>
+      <select id="egBatch"></select>
+    </div>
+    <div class="field"><label>Fabric Blend</label><input id="egBlend"/></div>
+    <div class="field"><label>Prep &amp; Wash Rules</label><input id="egPrep"/></div>
+    <div class="field"><label>Dry &amp; Iron Protocol</label><input id="egDry"/></div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="egSaveBtn" style="flex:1;">Save Changes</button>
+      <button class="btn btn-danger btn-sm" id="egResetBtn" style="display:none;">Reset Default</button>
+      <button class="btn btn-soft" id="egCloseBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- SETTINGS & BACKUP SHEET -->
 <div class="sheet-bg" id="settingsSheet">
   <div class="sheet">
@@ -209,7 +232,7 @@
   </div>
 </div>
 
-<script src="./data.js?v=1.1.6"></script>
-<script src="./app.js?v=1.1.6"></script>
+<script src="./data.js?v=1.1.7"></script>
+<script src="./app.js?v=1.1.7"></script>
 </body>
 </html>
