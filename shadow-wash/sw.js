@@ -1,10 +1,10 @@
-const CACHE_NAME = "shadow-wash-v2.3";
+const CACHE_NAME = "shadow-wash-v3.0";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=2.3",
-  "./data.js?v=2.3",
-  "./app.js?v=2.3",
+  "./styles.css?v=3.0",
+  "./data.js?v=3.0",
+  "./app.js?v=3.0",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",

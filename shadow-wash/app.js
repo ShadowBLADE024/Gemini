@@ -17,6 +17,13 @@
     "whites-only": ["Whites Only", "info"]
   };
 
+  const TAB_TITLES = {
+    bag: "Laundry Bag",
+    batches: "Wash Batches & Auto-Split",
+    closet: "Closet Database",
+    history: "Wash History & Maintenance"
+  };
+
   const STORE_KEY = "shadow_wash_state_v1";
   const defaultState = {
     bag: {},
@@ -27,17 +34,23 @@
     threshold: 5,
     chime: true,
     hardWater: false,
-    theme: "dark"
+    theme: "dark",
+    accent: "cyan",
+    detailedCards: false
   };
 
   let state = loadState();
   let bagBatchFilter = "all";
   let closetBatchFilter = "all";
+  let bagOnlyMode = false;
+  let bagSortMode = "bag";
+  let expandedCards = new Set();
   let activeLaunchBatchId = null;
   let activeLaunchLoadIdx = null;
   let activeEditCode = null;
 
   let timerInterval = null;
+  let timerTotalSec = 0;
   let timerRemainingSec = 0;
   let timerPaused = false;
 
@@ -102,6 +115,15 @@
     if (weightKg <= 1.2) return "30 ml Bosch Liquid (Hard Water)";
     if (weightKg <= 2.4) return "35 ml Bosch Liquid (Hard Water)";
     return "40 ml Bosch Liquid (Hard Water)";
+  }
+
+  function getSpeedEcoAdvice(batch, weightKg) {
+    if (batch.id === "batch-8") {
+      return weightKg > 4.0
+        ? "Speed/Eco OFF (Standard) — unlocks 7.0 kg Cottons capacity"
+        : "Speed ON (≤4.0 kg) or Standard OFF for deeper towel soak";
+    }
+    return "Speed ON (default) — shorter cycle, less fabric friction (skip Eco on 30°C)";
   }
 
   function computeAutoSplitLoads(items, maxWeightKg) {
@@ -198,10 +220,17 @@
     wrap.appendChild(el);
     setTimeout(() => {
       el.style.opacity = "0";
-      el.style.transition = "opacity .25s";
+      el.style.transform = "translateY(-8px)";
+      el.style.transition = "opacity .25s, transform .25s";
       setTimeout(() => el.remove(), 260);
-    }, variant === "overload" ? 4600 : 3400);
+    }, variant === "overload" ? 4600 : 3200);
   }
+
+  window.toggleCardExpand = function (code) {
+    if (expandedCards.has(code)) expandedCards.delete(code);
+    else expandedCards.add(code);
+    renderAll();
+  };
 
   window.updateBagQty = function (code, delta) {
     const garment = allGarments().find(g => g.code === code);
@@ -297,14 +326,14 @@
         <div class="alert-card ${ws.nearMax ? "alert-waiting" : "alert-ready"}">
           <div class="alert-head">
             <div>
-              <div class="alert-title">${ws.nearMax ? "⚠️" : "✅"} Batch ${b.num}: ${b.short} — ${ws.nearMax ? "Near Max & Ready" : "Ready to Wash!"}</div>
-              <div class="alert-sub">${info.count} clothes • <strong>${info.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg (${ws.pct}%)</strong> • ${b.drumFill} • ${det}</div>
+              <div class="alert-title">${ws.nearMax ? "⚠️" : "✅"} Batch ${b.num}: ${b.short} — ${ws.nearMax ? "Near Max & Ready" : "Ready to Wash"}</div>
+              <div class="alert-sub">${info.count} clothes • <strong>${info.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg (${ws.pct}%)</strong> • ${b.dial} • ${det}</div>
             </div>
             <span class="alert-badge ${ws.nearMax ? "badge-wait" : "badge-ready"}">${info.count}/${T} READY</span>
           </div>
           <div class="alert-actions">
             <button class="btn btn-emerald btn-sm" onclick="openWashSheet('${b.id}')">🫧 Start Bosch Cycle</button>
-            <button class="btn btn-soft btn-sm" onclick="switchTab('batches')">View Items</button>
+            <button class="btn btn-soft btn-sm" onclick="switchTab('batches')">View Batch</button>
           </div>
         </div>`;
     });
@@ -318,10 +347,10 @@
         <div class="alert-card alert-waiting">
           <div class="alert-head">
             <div>
-              <div class="alert-title">⏳ Batch ${b.num}: ${b.short} — ${ws.nearMax ? "Near Weight Max" : "Under " + T + " Clothes"}</div>
+              <div class="alert-title">⏳ Batch ${b.num}: ${b.short} — ${ws.nearMax ? "Near Weight Max" : "Building Load"}</div>
               <div class="alert-sub">${info.count} of ${T} in bag • <strong>${info.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg (${ws.pct}%)</strong> — ${ws.nearMax ? `keep drum ${b.drumFill}` : `add <strong>${need} more</strong> or run a light load (${det})`}.</div>
             </div>
-            <span class="alert-badge badge-wait">${ws.nearMax ? ws.pct + "% MAX" : info.count + "/" + T + " WAIT"}</span>
+            <span class="alert-badge badge-wait">${ws.nearMax ? ws.pct + "% MAX" : info.count + "/" + T}</span>
           </div>
           <div class="alert-actions">
             <button class="btn btn-amber btn-sm" onclick="openWashSheet('${b.id}')">Wash Light Load (${info.count})</button>
@@ -331,11 +360,11 @@
 
     if (!html) {
       html = `
-        <div class="alert-card" style="background:var(--card);">
+        <div class="alert-card">
           <div class="alert-head">
             <div>
               <div class="alert-title">🧺 Laundry Bag is Empty</div>
-              <div class="alert-sub">Tap <strong>+</strong> on any garment below to add dirty clothes. Dry weight &amp; Bosch 7.0 kg auto-split limits track automatically.</div>
+              <div class="alert-sub">Tap <strong>+</strong> on any garment below to add dirty clothes. Dry weights, Bosch 7.0 kg dial caps, and auto-split loads track live.</div>
             </div>
           </div>
         </div>`;
@@ -343,10 +372,11 @@
     stack.innerHTML = html;
   }
 
-  function renderGarmentCard(g, showDetails = false) {
+  function renderGarmentCard(g, alwaysExpanded = false) {
     const batch = getBatch(g.batchId);
     const qty = state.bag[g.code] || 0;
     const wt = getGarmentWeight(g);
+    const isExp = alwaysExpanded || expandedCards.has(g.code);
     const flagsHtml = (g.flags || []).slice(0, 4).map(f => {
       const info = FLAG_LABELS[f] || [f, ""];
       return `<span class="flag ${info[1]}">${info[0]}</span>`;
@@ -354,23 +384,29 @@
     const safeCode = escAttr(g.code);
 
     return `
-      <div class="g-card ${qty > 0 ? "in-bag" : ""}">
-        <div class="g-info">
-          <div class="g-top">
-            <span class="g-code">${escHtml(g.code)}</span>
-            <span class="g-wt">${wt.toFixed(2)} kg</span>
-            <span class="g-batch-dot" style="background:${batch.color}"></span>
-            <span class="g-batch-lbl">B${batch.num} • ${batch.short}</span>
-            <button class="edit-btn" onclick="openEditSheet('${safeCode}')" title="Edit garment name or details">✏️ Edit</button>
+      <div class="g-card ${qty > 0 ? "in-bag" : ""} ${isExp ? "expanded" : ""}">
+        <div class="g-info" onclick="toggleCardExpand('${safeCode}')">
+          <div class="g-head-row">
+            <div class="g-title">${escHtml(g.brand)} — ${escHtml(g.item)}</div>
           </div>
-          <div class="g-title">${escHtml(g.brand)} — ${escHtml(g.item)}</div>
-          <div class="g-meta">${escHtml(g.blend)}</div>
-          ${showDetails ? `<div class="g-meta" style="margin-top:4px;color:var(--text);opacity:0.88;"><strong>Prep:</strong> ${escHtml(g.prep)}</div><div class="g-meta" style="color:var(--text);opacity:0.82;"><strong>Dry/Iron:</strong> ${escHtml(g.dryIron)}</div>` : ""}
-          ${flagsHtml ? `<div class="flag-row">${flagsHtml}</div>` : ""}
+          <div class="g-sub-row">
+            <span class="g-batch-pill"><span class="g-batch-dot" style="background:${batch.color}"></span>B${batch.num} • ${batch.short}</span>
+            <span class="g-wt">${wt.toFixed(2)} kg</span>
+            <button class="edit-btn" onclick="event.stopPropagation();openEditSheet('${safeCode}')" title="Edit garment">✏️ Edit</button>
+          </div>
+          <div class="g-extra">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="g-code">${escHtml(g.code)}</span>
+              <span class="g-meta" style="margin-top:0;">${escHtml(g.blend)}</span>
+            </div>
+            <div class="g-meta" style="color:var(--text-2);"><strong>Prep:</strong> ${escHtml(g.prep)}</div>
+            <div class="g-meta" style="color:var(--text-2);"><strong>Dry/Iron:</strong> ${escHtml(g.dryIron)}</div>
+            ${flagsHtml ? `<div class="flag-row">${flagsHtml}</div>` : ""}
+          </div>
         </div>
         <div class="stepper">
-          ${qty > 0 ? `<button class="step-btn" onclick="updateBagQty('${safeCode}', -1)">−</button><span class="step-qty">${qty}</span>` : ""}
-          <button class="step-btn add" onclick="updateBagQty('${safeCode}', 1)">+</button>
+          ${qty > 0 ? `<button class="step-btn" onclick="updateBagQty('${safeCode}', -1)" aria-label="Remove one">−</button><span class="step-qty">${qty}</span>` : ""}
+          <button class="step-btn add" onclick="updateBagQty('${safeCode}', 1)" aria-label="Add one">+</button>
         </div>
       </div>`;
   }
@@ -386,6 +422,29 @@
   window.setBagFilter = (id) => { bagBatchFilter = id; renderAll(); };
   window.setClosetFilter = (id) => { closetBatchFilter = id; renderAll(); };
 
+  function updateBadges(total, ready, waiting, splitCount) {
+    const badgeBag = document.getElementById("badgeBag");
+    const sbBadgeBag = document.getElementById("sbBadgeBag");
+    const bagAmber = splitCount === 0 && ready === 0 && waiting > 0;
+    [badgeBag, sbBadgeBag].forEach(el => {
+      if (!el) return;
+      el.textContent = total;
+      const base = el.id.startsWith("sb") ? "sb-badge" : "tab-badge";
+      el.className = base + (total > 0 ? " show" : "") + (bagAmber ? " amber" : "");
+    });
+
+    const badgeBatches = document.getElementById("badgeBatches");
+    const sbBadgeBatches = document.getElementById("sbBadgeBatches");
+    const bVal = splitCount > 0 ? splitCount : (ready > 0 ? ready : waiting);
+    const bAmber = splitCount === 0 && ready === 0;
+    [badgeBatches, sbBadgeBatches].forEach(el => {
+      if (!el) return;
+      el.textContent = bVal;
+      const base = el.id.startsWith("sb") ? "sb-badge" : "tab-badge";
+      el.className = base + ((splitCount + ready + waiting) > 0 ? " show" : "") + (bAmber ? " amber" : "");
+    });
+  }
+
   function renderBagView(counts) {
     const T = state.threshold;
     let total = 0, totalWeight = 0, ready = 0, waiting = 0, splitCount = 0;
@@ -398,25 +457,22 @@
       if (info.count >= T) ready++;
       else if (info.count > 0) waiting++;
     });
+
     document.getElementById("kpiTotal").textContent = total;
     document.getElementById("kpiWeight").textContent = totalWeight.toFixed(2);
     document.getElementById("kpiReady").textContent = ready;
     document.getElementById("kpiOverload").textContent = splitCount;
     document.getElementById("hdrThreshold").textContent = T;
+    const sbWaterTag = document.getElementById("sbWaterTag");
+    if (sbWaterTag) sbWaterTag.textContent = state.hardWater ? "Hard Water" : "Soft Water";
 
-    const badgeBag = document.getElementById("badgeBag");
-    badgeBag.textContent = total;
-    badgeBag.className = "tab-badge" + (total > 0 ? " show" : "") + (splitCount === 0 && ready === 0 && waiting > 0 ? " amber" : "");
-
-    const badgeBatches = document.getElementById("badgeBatches");
-    badgeBatches.textContent = splitCount > 0 ? splitCount : (ready > 0 ? ready : waiting);
-    badgeBatches.className = "tab-badge" + ((splitCount + ready + waiting) > 0 ? " show" : "") + (splitCount === 0 && ready === 0 ? " amber" : "");
-
+    updateBadges(total, ready, waiting, splitCount);
     renderNotifications(counts);
     renderChips("bagChips", bagBatchFilter, "setBagFilter");
 
     const q = document.getElementById("bagSearch").value.trim().toLowerCase();
     const list = allGarments().filter(g => {
+      if (bagOnlyMode && !(state.bag[g.code] > 0)) return false;
       if (bagBatchFilter !== "all" && g.batchId !== bagBatchFilter) return false;
       if (q) {
         const hay = `${g.code} ${g.brand} ${g.item} ${g.color} ${g.blend}`.toLowerCase();
@@ -424,10 +480,20 @@
       }
       return true;
     });
-    list.sort((a, b) => ((state.bag[b.code] || 0) > 0 ? 1 : 0) - ((state.bag[a.code] || 0) > 0 ? 1 : 0));
+
+    if (bagSortMode === "name") {
+      list.sort((a, b) => `${a.brand} ${a.item}`.localeCompare(`${b.brand} ${b.item}`));
+    } else if (bagSortMode === "heavy") {
+      list.sort((a, b) => getGarmentWeight(b) - getGarmentWeight(a));
+    } else if (bagSortMode === "light") {
+      list.sort((a, b) => getGarmentWeight(a) - getGarmentWeight(b));
+    } else {
+      list.sort((a, b) => ((state.bag[b.code] || 0) > 0 ? 1 : 0) - ((state.bag[a.code] || 0) > 0 ? 1 : 0));
+    }
 
     document.getElementById("bagGarmentList").innerHTML =
-      list.map(g => renderGarmentCard(g, false)).join("") || `<div class="b-card">No garments match your search.</div>`;
+      list.map(g => renderGarmentCard(g, false)).join("") ||
+      `<div class="b-card" style="grid-column:1/-1;text-align:center;color:var(--muted);">${bagOnlyMode ? "No items in your bag match this filter." : "No garments match your search."}</div>`;
   }
 
   function renderBatchesView(counts) {
@@ -454,9 +520,9 @@
       const offset = circ * (1 - pctRing);
 
       const status = isSplit ? "overloaded" : (ws.nearMax ? "near-max" : (c >= T ? "ready" : (c > 0 ? "waiting" : "empty")));
-      const ringColor = isSplit ? "var(--aqua)" : (ws.nearMax ? "var(--amber)" : (c >= T ? "var(--emerald)" : (c > 0 ? "var(--amber)" : "var(--muted)")));
+      const ringColor = isSplit ? "var(--accent)" : (ws.nearMax ? "var(--amber)" : (c >= T ? "var(--emerald)" : (c > 0 ? "var(--amber)" : "var(--muted)")));
       const badgeHtml = isSplit
-        ? `<span class="alert-badge badge-split">AUTO-SPLIT (${loads.length} LOADS)</span>`
+        ? `<span class="alert-badge badge-split">AUTO-SPLIT (${loads.length})</span>`
         : ws.nearMax
         ? `<span class="alert-badge badge-wait">NEAR MAX (${ws.pct}%)</span>`
         : c >= T
@@ -468,7 +534,7 @@
       const barClass = ws.overloaded ? "over" : (ws.nearMax ? "near" : "");
       const barWidth = Math.min(100, ws.pct);
       const wtNote = isSplit
-        ? `<div class="wt-note" style="color:var(--aqua);">🔀 Total ${w.toFixed(2)} kg exceeds ${ws.max.toFixed(1)} kg cap — auto-split into <strong>${loads.length} balanced loads</strong> below.</div>`
+        ? `<div class="wt-note" style="color:var(--accent);">🔀 Total ${w.toFixed(2)} kg exceeds ${ws.max.toFixed(1)} kg cap — auto-split into <strong>${loads.length} balanced loads</strong>.</div>`
         : ws.nearMax
         ? `<div class="wt-note near">⚠️ Near Bosch max (${ws.pct}%) — keep drum ${b.drumFill}.</div>`
         : "";
@@ -547,7 +613,8 @@
       return true;
     });
     document.getElementById("closetList").innerHTML =
-      list.map(g => renderGarmentCard(g, true)).join("") || `<div class="b-card">No garments match your filter.</div>`;
+      list.map(g => renderGarmentCard(g, true)).join("") ||
+      `<div class="b-card" style="grid-column:1/-1;text-align:center;color:var(--muted);">No garments match your filter.</div>`;
   }
 
   function renderHistoryView() {
@@ -594,6 +661,19 @@
     };
   }
 
+  function updateChecklistProgress() {
+    const rows = document.querySelectorAll("#wsPrepList .chk-row");
+    let done = 0;
+    rows.forEach(r => {
+      const cb = r.querySelector("input");
+      const isChecked = !!(cb && cb.checked);
+      r.classList.toggle("checked", isChecked);
+      if (isChecked) done++;
+    });
+    const el = document.getElementById("wsChkProgress");
+    if (el) el.textContent = `${done}/${rows.length} done`;
+  }
+
   window.openWashSheet = (batchId, loadIdx = null) => {
     activeLaunchBatchId = batchId;
     activeLaunchLoadIdx = loadIdx;
@@ -601,6 +681,7 @@
     const ws = getWeightStatus(load.weightKg, b.maxWeightKg);
     const isFull = load.count >= state.threshold;
     const det = getDetergentDose(load.weightKg);
+    const speedEco = getSpeedEcoAdvice(b, load.weightKg);
 
     document.getElementById("wsTitle").textContent = isSplitLoad
       ? `Batch ${b.num}: ${b.short} — Load ${load.loadNum} of ${totalLoads}`
@@ -609,7 +690,7 @@
 
     const warnEl = document.getElementById("wsOverloadWarn");
     if (isSplitLoad) {
-      warnEl.innerHTML = `<div class="overload-box" style="background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.45);"><strong style="color:var(--aqua);">🔀 Auto-Split Load ${load.loadNum} of ${totalLoads}:</strong> Launching this cycle clears <strong>only these ${load.count} items</strong> (${load.weightKg.toFixed(2)} kg) from your bag—the remaining load stays queued.</div>`;
+      warnEl.innerHTML = `<div class="overload-box" style="background:rgba(var(--accent-rgb),0.14);border-color:rgba(var(--accent-rgb),0.45);"><strong style="color:var(--accent);">🔀 Auto-Split Load ${load.loadNum} of ${totalLoads}:</strong> Launching this cycle clears <strong>only these ${load.count} items</strong> (${load.weightKg.toFixed(2)} kg) from your bag—the remaining load stays queued.</div>`;
     } else if (ws.overloaded) {
       warnEl.innerHTML = `<div class="overload-box">🚨 <strong>Bosch Overload Warning (+${ws.excessKg.toFixed(2)} kg over max):</strong> This load is <strong>${load.weightKg.toFixed(2)} kg</strong>, exceeding the <strong>${ws.max.toFixed(1)} kg</strong> safe cap for <strong>${b.dial}</strong> (${b.drumFill}). Use the Auto-Split loads in Batches to wash safely.</div>`;
     } else if (ws.nearMax) {
@@ -623,6 +704,7 @@
       <div class="bp-cell"><div class="k">Temp / Spin</div><div class="v">${b.temp} • ${b.rpm}</div></div>
       <div class="bp-cell"><div class="k">Dry Weight &amp; Fill</div><div class="v" style="color:${ws.overloaded ? "var(--rose)" : (ws.nearMax ? "var(--amber)" : "var(--text)")}">${load.weightKg.toFixed(2)} / ${ws.max.toFixed(1)} kg (${b.drumFill})</div></div>
       <div class="bp-cell"><div class="k">Detergent Dose</div><div class="v">${det}</div></div>
+      <div class="bp-cell span2"><div class="k">Speed / Eco Button</div><div class="v">${speedEco}</div></div>
     `;
 
     const items = load.items;
@@ -640,7 +722,7 @@
     if (isSplitLoad) checks.push(`Load ONLY these ${load.count} items: ${items.map(i => `${escHtml(i.brand)} — ${escHtml(i.item)}${i.qty > 1 ? ` ×${i.qty}` : ""}`).join(", ")}`);
     if (insideItems.length) checks.push(`Turn inside out (${insideItems.length}): ${insideItems.join(", ")}`);
     if (noInsideItems.length) checks.push(`Keep RIGHT-SIDE OUT (tag rule): ${noInsideItems.join(", ")}`);
-    if (handWashItems.length) checks.push(`Hand-wash preferred (or ultra-gentle cold): ${handWashItems.join(", ")}`);
+    if (handWashItems.length) checks.push(`Hand-wash preferred (or Gentle Wash 1.0 kg cold): ${handWashItems.join(", ")}`);
     if (meshItems.length) checks.push(`Place inside mesh laundry bag: ${meshItems.join(", ")}`);
     if (zipItems.length) checks.push(`Zip & fasten closed: ${zipItems.join(", ")}`);
     if (drawItems.length) checks.push(`Tie drawstrings in a loose bow: ${drawItems.join(", ")}`);
@@ -648,16 +730,19 @@
     if (!state.hardWater) checks.push(`Engage Bosch "Water Plus" button (Softened Water Mode)`);
     checks.push(`Add ${det} to main detergent drawer`);
 
-    document.getElementById("wsPrepList").innerHTML = checks.map(c =>
+    const prepList = document.getElementById("wsPrepList");
+    prepList.innerHTML = checks.map(c =>
       `<label class="chk-row"><input type="checkbox"/><span>${c}</span></label>`
     ).join("");
+    prepList.querySelectorAll("input").forEach(cb => cb.addEventListener("change", updateChecklistProgress));
+    updateChecklistProgress();
 
     const flatItems = byFlag("flat-dry");
     const promptItems = byFlag("remove-promptly");
     const noIronPrint = byFlag("no-iron-print");
     const dryLines = ["• Default: Shake out and shade line-dry (protects darks & elastane)."];
     if (flatItems.length) dryLines.push(`• <strong style="color:var(--amber)">Flat Dry Only / Do Not Wring:</strong> ${flatItems.join(", ")}`);
-    if (promptItems.length) dryLines.push(`• <strong style="color:var(--aqua)">Remove Immediately After Spin:</strong> ${promptItems.join(", ")}`);
+    if (promptItems.length) dryLines.push(`• <strong style="color:var(--accent)">Remove Immediately After Spin:</strong> ${promptItems.join(", ")}`);
     if (noIronPrint.length) dryLines.push(`• <strong>Never Iron Prints/Decals:</strong> ${noIronPrint.join(", ")}`);
     document.getElementById("wsDryList").innerHTML = dryLines.join("<br/>");
 
@@ -699,6 +784,7 @@
 
   function startCycleTimer(label, seconds) {
     if (timerInterval) clearInterval(timerInterval);
+    timerTotalSec = Math.max(1, seconds);
     timerRemainingSec = seconds;
     timerPaused = false;
     document.getElementById("timerLabel").textContent = label;
@@ -723,6 +809,11 @@
     const m = Math.floor(timerRemainingSec / 60);
     const s = timerRemainingSec % 60;
     document.getElementById("timerClock").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    const fill = document.getElementById("timerProgressFill");
+    if (fill && timerTotalSec > 0) {
+      const pct = Math.min(100, Math.max(0, ((timerTotalSec - timerRemainingSec) / timerTotalSec) * 100));
+      fill.style.width = `${pct.toFixed(1)}%`;
+    }
   }
 
   document.getElementById("timerToggleBtn").onclick = () => {
@@ -736,13 +827,57 @@
   };
 
   window.switchTab = (tab) => {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".tab-btn, .sb-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
+    const titleEl = document.getElementById("topbarPageTitle");
+    if (titleEl) titleEl.textContent = TAB_TITLES[tab] || "Shadow Wash";
+    const stage = document.querySelector(".stage");
+    if (stage) stage.scrollTop = 0;
   };
-  document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => window.switchTab(b.dataset.tab)));
+  document.querySelectorAll(".tab-btn, .sb-btn").forEach(b => b.addEventListener("click", () => window.switchTab(b.dataset.tab)));
 
   document.getElementById("bagSearch").addEventListener("input", renderAll);
   document.getElementById("closetSearch").addEventListener("input", renderClosetView);
+
+  const bagOnlyBtn = document.getElementById("bagOnlyBtn");
+  if (bagOnlyBtn) {
+    bagOnlyBtn.onclick = () => {
+      bagOnlyMode = !bagOnlyMode;
+      bagOnlyBtn.classList.toggle("active", bagOnlyMode);
+      renderAll();
+    };
+  }
+  const bagSort = document.getElementById("bagSort");
+  if (bagSort) {
+    bagSort.addEventListener("change", () => {
+      bagSortMode = bagSort.value;
+      renderAll();
+    });
+  }
+  const densityBtn = document.getElementById("densityBtn");
+  function syncDensityUI() {
+    document.body.classList.toggle("detailed-cards", !!state.detailedCards);
+    if (densityBtn) {
+      densityBtn.classList.toggle("active", !!state.detailedCards);
+      densityBtn.textContent = state.detailedCards ? "📋 Detailed" : "✨ Clean";
+    }
+  }
+  if (densityBtn) {
+    densityBtn.onclick = () => {
+      state.detailedCards = !state.detailedCards;
+      saveState();
+      syncDensityUI();
+    };
+  }
+
+  // Dial Guide Modal
+  const openDialGuide = () => document.getElementById("dialGuideSheet").classList.add("open");
+  const dialGuideBtn = document.getElementById("dialGuideBtn");
+  const sbDialGuideBtn = document.getElementById("sbDialGuideBtn");
+  const dialGuideCloseBtn = document.getElementById("dialGuideCloseBtn");
+  if (dialGuideBtn) dialGuideBtn.onclick = openDialGuide;
+  if (sbDialGuideBtn) sbDialGuideBtn.onclick = openDialGuide;
+  if (dialGuideCloseBtn) dialGuideCloseBtn.onclick = () => document.getElementById("dialGuideSheet").classList.remove("open");
 
   const agWeightPreset = document.getElementById("agWeightPreset");
   const agWeightInput = document.getElementById("agWeight");
@@ -767,6 +902,8 @@
   }
   document.getElementById("openAddGarmentBtn").onclick = openAddSheet;
   document.getElementById("openAddGarmentBtn2").onclick = openAddSheet;
+  const sbAddGarmentBtn = document.getElementById("sbAddGarmentBtn");
+  if (sbAddGarmentBtn) sbAddGarmentBtn.onclick = openAddSheet;
   document.getElementById("agCloseBtn").onclick = () => document.getElementById("addSheet").classList.remove("open");
   document.getElementById("agSaveBtn").onclick = () => {
     const code = document.getElementById("agCode").value.trim().toUpperCase();
@@ -789,7 +926,7 @@
     saveState();
     ["agCode", "agBrand", "agItem", "agBlend", "agPrep", "agDry"].forEach(id => { document.getElementById(id).value = ""; });
     document.getElementById("addSheet").classList.remove("open");
-    showToast(`✅ Added <strong>${escHtml(code)}</strong> (${weightKg.toFixed(2)} kg) to Batch ${b.num}.`, "ready");
+    showToast(`✅ Added <strong>${escHtml(brand)} — ${escHtml(item)}</strong> (${weightKg.toFixed(2)} kg) to Batch ${b.num}.`, "ready");
     renderAll();
   };
 
@@ -873,10 +1010,29 @@
     renderAll();
   };
 
+  // Accent swatches
+  function applyAccent() {
+    const acc = state.accent || "cyan";
+    document.documentElement.setAttribute("data-accent", acc);
+    document.querySelectorAll("#accentSwatches .swatch").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.accent === acc);
+    });
+  }
+  document.querySelectorAll("#accentSwatches .swatch").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.accent = btn.dataset.accent;
+      saveState();
+      applyAccent();
+    });
+  });
+
   document.getElementById("settingsBtn").onclick = () => {
     document.getElementById("setThreshold").value = state.threshold;
     document.getElementById("setChime").checked = state.chime;
     document.getElementById("setSoftWater").checked = !state.hardWater;
+    const setDetailed = document.getElementById("setDetailed");
+    if (setDetailed) setDetailed.checked = !!state.detailedCards;
+    applyAccent();
     document.getElementById("settingsSheet").classList.add("open");
   };
   document.getElementById("setCloseBtn").onclick = () => {
@@ -884,7 +1040,10 @@
     state.threshold = isNaN(val) ? 5 : Math.min(12, Math.max(2, val));
     state.chime = document.getElementById("setChime").checked;
     state.hardWater = !document.getElementById("setSoftWater").checked;
+    const setDetailed = document.getElementById("setDetailed");
+    if (setDetailed) state.detailedCards = setDetailed.checked;
     saveState();
+    syncDensityUI();
     document.getElementById("settingsSheet").classList.remove("open");
     renderAll();
   };
@@ -925,6 +1084,8 @@
         state = { ...defaultState, ...parsed };
         saveState();
         applyTheme();
+        applyAccent();
+        syncDensityUI();
         renderAll();
         showToast("✅ Backup restored!", "ready");
       } catch {
@@ -938,7 +1099,7 @@
     document.documentElement.setAttribute("data-theme", state.theme);
     document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", state.theme === "dark" ? "#090f1a" : "#f1f5f9");
+    if (meta) meta.setAttribute("content", state.theme === "dark" ? "#070b14" : "#f4f7fb");
   }
   document.getElementById("themeBtn").onclick = () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
@@ -988,5 +1149,7 @@
   }
 
   applyTheme();
+  applyAccent();
+  syncDensityUI();
   renderAll();
 })();
