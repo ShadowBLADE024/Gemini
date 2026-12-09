@@ -964,7 +964,9 @@
         }
       } catch {}
       showToast("🔄 Fetching latest version (saved data preserved)...", "ready");
-      setTimeout(() => window.location.reload(), 250);
+      setTimeout(() => {
+        window.location.replace(window.location.pathname + "?u=" + Date.now());
+      }, 250);
     };
   }
 

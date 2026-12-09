@@ -1,10 +1,10 @@
-const CACHE_NAME = "shadow-wash-v2.2";
+const CACHE_NAME = "shadow-wash-v2.3";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=2.2",
-  "./data.js?v=2.2",
-  "./app.js?v=2.2",
+  "./styles.css?v=2.3",
+  "./data.js?v=2.3",
+  "./app.js?v=2.3",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
@@ -22,7 +22,7 @@ self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (u.origin !== self.location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: "no-cache" })
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
