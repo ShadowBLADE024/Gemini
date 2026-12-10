@@ -1,24 +1,29 @@
-const CACHE_NAME = "shadow-fit-v1.2.1";
+const CACHE_NAME = "shadow-fit-v2.0.0";
 const ASSETS = [
   "./",
   "./index.html",
+  "./styles.css?v=2.0",
+  "./data.js?v=2.0",
+  "./app.js?v=2.0",
   "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./apple-touch-icon.png"
+  "./icon-192.png?v=3",
+  "./icon-512.png?v=3",
+  "./apple-touch-icon.png?v=3"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(ASSETS.map((u) => cache.add(new Request(u, { cache: "reload" })))))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -27,15 +32,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const net = fetch(event.request).then((resp) => {
+    fetch(event.request, { cache: "no-cache" })
+      .then((resp) => {
         if (resp && resp.status === 200) {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
         }
         return resp;
-      }).catch(() => cached);
-      return cached || net;
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });
