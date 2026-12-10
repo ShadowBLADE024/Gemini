@@ -1,383 +1,294 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-accent="cyan">
+<html lang="en">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
-<title>Shadow Wash — Smart Laundry &amp; Bosch 7.0 kg Care</title>
+<title>Shadow Wash</title>
 
 <link rel="manifest" href="./manifest.json"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Shadow Wash"/>
-<link rel="apple-touch-icon" href="./apple-touch-icon.png"/>
-<meta name="theme-color" content="#070b14"/>
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4.0"/>
+<meta name="theme-color" content="#000000"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./styles.css?v=3.0"/>
+<link rel="stylesheet" href="./styles.css?v=4.0"/>
 </head>
 <body>
-<div class="ambient-bg" aria-hidden="true">
-  <div class="ambient-orb orb-1"></div>
-  <div class="ambient-orb orb-2"></div>
-  <div class="ambient-orb orb-3"></div>
-</div>
-
+<div class="amoled-glow" aria-hidden="true"></div>
 <div class="toast-wrap" id="toastWrap"></div>
 
 <div class="app-shell">
-  <!-- DESKTOP SIDEBAR -->
-  <aside class="sidebar" aria-label="Primary navigation">
-    <div class="sb-brand">
-      <div class="brand-mark">🫧</div>
-      <div class="brand-text">
-        <h1 style="font-size:1.05rem;font-weight:800;display:flex;align-items:center;gap:6px;">Shadow Wash <span class="ver-pill">v3.0</span></h1>
-        <p style="font-size:0.71rem;color:var(--muted);">Bosch 7.0 kg • <span id="sbWaterTag">Soft Water</span></p>
-      </div>
+  <header class="topbar">
+    <button class="brand" id="homeBrandBtn" title="Gallery Menu">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="4" y="3" width="16" height="18" rx="3"/>
+          <line x1="4" y1="7.5" x2="20" y2="7.5"/>
+          <circle cx="12" cy="14" r="4"/>
+          <path d="M9.5 14.3c.8-.9 1.7-.9 2.5 0s1.7.9 2.5 0"/>
+        </svg>
+      </span>
+      <span class="brand-title">Shadow Wash</span>
+    </button>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="menuBtn" title="Menu">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="icon-btn" id="openAddGarmentBtn" title="Add Item">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" title="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
     </div>
+  </header>
 
-    <nav class="sb-nav">
-      <button class="sb-btn active" data-tab="bag">
-        <span class="sb-btn-left"><span>🧺</span><span>Laundry Bag</span></span>
-        <span class="sb-badge" id="sbBadgeBag">0</span>
-      </button>
-      <button class="sb-btn" data-tab="batches">
-        <span class="sb-btn-left"><span>🫧</span><span>Wash Batches</span></span>
-        <span class="sb-badge" id="sbBadgeBatches">0</span>
-      </button>
-      <button class="sb-btn" data-tab="closet">
-        <span class="sb-btn-left"><span>👕</span><span>Closet Database</span></span>
-      </button>
-      <button class="sb-btn" data-tab="history">
-        <span class="sb-btn-left"><span>📋</span><span>Wash History</span></span>
-      </button>
-    </nav>
+  <main class="stage">
+    <div class="container">
 
-    <div class="sb-foot">
-      <button class="btn btn-soft btn-sm" id="sbDialGuideBtn" style="width:100%;justify-content:flex-start;">🎛️ Bosch 7 kg Dial Guide</button>
-      <button class="btn btn-primary btn-sm" id="sbAddGarmentBtn" style="width:100%;justify-content:flex-start;">+ Add Custom Garment</button>
-    </div>
-  </aside>
+      <!-- GALLERY LANDING MENU -->
+      <section id="view-home" class="view active">
+        <div class="gallery-wrap">
+          <div class="gallery-head">
+            <h2>Menu</h2>
+          </div>
 
-  <!-- MAIN CONTENT COLUMN -->
-  <div class="main-col">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">🫧</div>
-        <div class="brand-text">
-          <h1>Shadow Wash <span class="ver-pill">v3.0</span></h1>
-          <p>Bosch 7.0 kg • Threshold: <strong id="hdrThreshold">5</strong></p>
+          <div class="gallery-grid">
+            <button class="gallery-tile t-blue" onclick="switchTab('bag')">
+              <span class="gallery-ico">
+                <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+              </span>
+              <span class="gallery-label">Bag</span>
+              <span class="gallery-count is-blue" id="galBagCount">0 items</span>
+            </button>
+
+            <button class="gallery-tile t-green" onclick="switchTab('batches')">
+              <span class="gallery-ico">
+                <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="4" y1="8" x2="20" y2="8"/><circle cx="12" cy="14" r="4"/></svg>
+              </span>
+              <span class="gallery-label">Batches</span>
+              <span class="gallery-count is-green" id="galReadyCount">0 ready</span>
+            </button>
+
+            <button class="gallery-tile t-orange" onclick="switchTab('history')">
+              <span class="gallery-ico">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+              </span>
+              <span class="gallery-label">History</span>
+              <span class="gallery-count is-orange" id="galHistCount">0 washes</span>
+            </button>
+          </div>
+
+          <div class="ready-strip" id="homeReadyStrip" onclick="switchTab('batches')">
+            <div class="ready-left">
+              <span class="ready-dot"></span>
+              <span class="ready-title">Ready to Wash</span>
+            </div>
+            <span class="ready-count-pill" id="homeReadyPill">0 Batches</span>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="topbar-page-title" id="topbarPageTitle">Laundry Bag</div>
-
-      <div class="top-actions">
-        <button class="icon-btn" id="dialGuideBtn" title="Bosch 7 kg Dial Guide"><span>🎛️</span><span class="btn-lbl">Dial Guide</span></button>
-        <button class="icon-btn" id="settingsBtn" title="Settings &amp; Themes"><span>⚙️</span><span class="btn-lbl">Settings</span></button>
-        <button class="icon-btn" id="themeBtn" title="Toggle Dark/Light">☀️</button>
-      </div>
-    </header>
-
-    <div class="timer-bar" id="timerBar">
-      <div class="timer-row">
-        <div class="timer-left">
-          <span class="pulse-dot"></span>
-          <span id="timerLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Bosch Cycle</span>
-          <span class="timer-time" id="timerClock">45:00</span>
+      <!-- VIEW 1: BAG -->
+      <section id="view-bag" class="view">
+        <div class="ready-strip" id="bagReadyStrip" onclick="switchTab('batches')">
+          <div class="ready-left">
+            <span class="ready-dot"></span>
+            <span class="ready-title">Ready to Wash</span>
+          </div>
+          <span class="ready-count-pill" id="bagReadyPill">0 Batches</span>
         </div>
-        <div style="display:flex;gap:6px;flex-shrink:0;">
-          <button class="mini-btn" id="timerToggleBtn">Pause</button>
-          <button class="mini-btn" id="timerStopBtn">Done</button>
+
+        <div class="v-meter-card">
+          <div class="v-meter-head">
+            <span>Batch Load Levels</span>
+            <button class="v-meter-reset" id="vMeterResetBtn" style="display:none;" onclick="setBagFilter('all')">Show All</button>
+          </div>
+          <div class="v-meter-grid" id="vMeterGrid"></div>
         </div>
-      </div>
-      <div class="timer-progress"><div class="timer-progress-fill" id="timerProgressFill"></div></div>
-    </div>
 
-    <main class="stage">
-      <div class="container">
-
-        <!-- VIEW 1: LAUNDRY BAG -->
-        <section id="view-bag" class="view active">
-          <div class="kpi-row">
-            <div class="kpi"><div class="num" id="kpiTotal" style="color:var(--accent)">0</div><div class="lbl">In Bag</div></div>
-            <div class="kpi"><div class="num" id="kpiWeight" style="color:var(--indigo)">0.00</div><div class="lbl">Dry Wt (kg)</div></div>
-            <div class="kpi"><div class="num" id="kpiReady" style="color:var(--emerald)">0</div><div class="lbl">Wash Ready</div></div>
-            <div class="kpi"><div class="num" id="kpiOverload" style="color:var(--rose)">0</div><div class="lbl">Auto-Split</div></div>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+            <input id="bagSearch" class="search-input" type="search" placeholder="Search garments..."/>
           </div>
+        </div>
 
-          <div id="notifStack" class="notif-stack"></div>
+        <div class="garment-list" id="bagGarmentList"></div>
+      </section>
 
-          <div class="section-head">
-            <h2>Add Clothes to Bag</h2>
-            <button class="btn btn-primary btn-sm" id="openAddGarmentBtn">+ Custom Item</button>
-          </div>
+      <!-- VIEW 2: BATCHES -->
+      <section id="view-batches" class="view">
+        <div class="section-head">
+          <h2>Batches</h2>
+          <span id="batchesSummary">0 active</span>
+        </div>
+        <div class="batch-grid" id="batchGrid"></div>
 
-          <div class="toolbar">
-            <div class="search-wrap">
-              <span class="search-ico">🔍</span>
-              <input id="bagSearch" class="search-input" type="search" placeholder="Search name, brand, colour, or code..."/>
-            </div>
-            <div class="toolbar-controls">
-              <button class="toggle-pill" id="bagOnlyBtn" title="Show only clothes currently in bag">🧺 In Bag</button>
-              <select id="bagSort" class="select-pill" aria-label="Sort garments">
-                <option value="bag">In Bag First</option>
-                <option value="name">Name A–Z</option>
-                <option value="heavy">Heaviest</option>
-                <option value="light">Lightest</option>
-              </select>
-              <button class="toggle-pill" id="densityBtn" title="Toggle clean vs detailed cards">✨ Clean</button>
-            </div>
-          </div>
-
-          <div class="chip-scroll" id="bagChips"></div>
-          <div class="garment-list" id="bagGarmentList"></div>
-        </section>
-
-        <!-- VIEW 2: BATCHES & ALERTS -->
-        <section id="view-batches" class="view">
-          <div class="section-head">
-            <h2>Wash Batches &amp; Auto-Split Loads</h2>
-            <span id="batchesSummary">0 of 8 active</span>
-          </div>
-          <div class="batch-grid" id="batchGrid"></div>
-        </section>
-
-        <!-- VIEW 3: FULL CLOSET DATABASE -->
-        <section id="view-closet" class="view">
-          <div class="section-head">
-            <h2>Closet Database</h2>
-            <span id="closetCount">81 garments</span>
-          </div>
-          <div class="toolbar">
-            <div class="search-wrap">
-              <span class="search-ico">🔍</span>
-              <input id="closetSearch" class="search-input" type="search" placeholder="Filter by fabric, brand, or care rule (mesh, flat, modal)..."/>
-            </div>
-            <div class="toolbar-controls">
-              <button class="btn btn-primary btn-sm" id="openAddGarmentBtn2">+ Add Item</button>
-            </div>
-          </div>
-          <div class="chip-scroll" id="closetChips"></div>
-          <div class="garment-list" id="closetList"></div>
-        </section>
-
-        <!-- VIEW 4: HISTORY & BOSCH MAINTENANCE -->
-        <section id="view-history" class="view">
-          <div class="b-card" style="margin-bottom:16px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
-              <div>
-                <div class="b-title">🫧 Bosch 7.0 kg Drum Clean Tracker</div>
-                <div class="b-specs" id="drumCleanText">0 / 20 washes since last Drum Clean</div>
+        <!-- DRUM CLEAN UNDER BATCHES -->
+        <div class="drum-card" id="drumCard">
+          <div class="drum-head">
+            <div>
+              <div class="drum-title">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5c1-1.3 2.5-1.3 3.5 0s2.5 1.3 3.5 0"/></svg>
+                <span>Drum Clean</span>
               </div>
-              <button class="btn btn-soft btn-sm" id="resetDrumBtn">Mark Cleaned</button>
+              <div class="drum-meta" id="drumCleanText">0 / 20 washes</div>
             </div>
-            <div class="wt-bar-track" style="height:9px;">
-              <div id="drumBar" class="wt-bar-fill" style="width:0%;"></div>
-            </div>
-            <div class="b-specs" style="margin-top:9px;">Softened Water Default: <strong>15 ml</strong> (≤1.2 kg) • <strong>20 ml</strong> (≤2.4 kg) • <strong>25 ml max</strong> (&gt;2.4 kg) + <strong>Water Plus ON</strong>. Switch to Hard Water (30–40 ml) anytime in ⚙️ Settings.</div>
+            <button class="btn btn-soft btn-sm" id="resetDrumBtn">Mark Cleaned</button>
           </div>
-
-          <div class="section-head">
-            <h2>Completed Wash History</h2>
-            <button class="btn btn-danger btn-sm" id="clearHistBtn">Clear Log</button>
+          <div class="bar-track" style="margin-bottom:0;">
+            <div id="drumBar" class="bar-fill" style="width:0%;"></div>
           </div>
-          <div id="historyList"></div>
-        </section>
+        </div>
+      </section>
 
-      </div>
-    </main>
-  </div>
+      <!-- VIEW 3: HISTORY -->
+      <section id="view-history" class="view">
+        <div class="section-head">
+          <h2>History</h2>
+          <button class="btn btn-red btn-sm" id="clearHistBtn">Clear</button>
+        </div>
+        <div id="historyList"></div>
+      </section>
 
-  <!-- MOBILE FLOATING GLASS TAB BAR -->
+    </div>
+  </main>
+
+  <!-- 3-TAB BOTTOM DOCK (NO CLOSET) -->
   <nav class="tab-bar" role="tablist">
-    <button class="tab-btn active" data-tab="bag">
-      <span class="ico">🧺</span><span>Bag</span>
-      <span class="tab-badge" id="badgeBag">0</span>
+    <button class="tab-btn" data-tab="bag">
+      <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+      <span>Bag</span>
+      <span class="tab-badge is-blue" id="badgeBag">0</span>
     </button>
     <button class="tab-btn" data-tab="batches">
-      <span class="ico">🫧</span><span>Batches</span>
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="4" y1="8" x2="20" y2="8"/><circle cx="12" cy="14" r="4"/></svg>
+      <span>Batches</span>
       <span class="tab-badge" id="badgeBatches">0</span>
     </button>
-    <button class="tab-btn" data-tab="closet">
-      <span class="ico">👕</span><span>Closet</span>
-    </button>
     <button class="tab-btn" data-tab="history">
-      <span class="ico">📋</span><span>History</span>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      <span>History</span>
     </button>
   </nav>
 </div>
 
-<!-- WASH LAUNCH SHEET -->
-<div class="sheet-bg" id="washSheet">
+<!-- BATCH DETAIL SHEET (SIMPLE INSTRUCTION + NUMBERED CLOTHES) -->
+<div class="sheet-bg" id="batchDetailSheet">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <h2 id="wsTitle">Launch Bosch Cycle</h2>
-    <p class="sheet-sub" id="wsSub"></p>
-    <div id="wsOverloadWarn"></div>
-    <div class="bosch-panel" id="wsSpecs"></div>
-    <div class="checklist-box">
-      <div class="checklist-head">
-        <h3>Pre-Wash Prep Checklist</h3>
-        <span class="chk-progress" id="wsChkProgress">0/0 done</span>
-      </div>
-      <div id="wsPrepList"></div>
+    <h2 id="bdTitle">Batch</h2>
+    <p class="sheet-sub" id="bdSub"></p>
+    <div class="instr-box">
+      <div class="instr-k">Instruction</div>
+      <div class="instr-v" id="bdInstr"></div>
+      <div class="instr-meta" id="bdInstrMeta"></div>
     </div>
-    <div class="checklist-box">
-      <div class="checklist-head">
-        <h3>Post-Wash Dry &amp; Iron Rules</h3>
-      </div>
-      <div id="wsDryList" style="font-size:0.8rem;color:var(--text);line-height:1.5;"></div>
+    <div class="section-head" style="margin-top:4px;">
+      <h2 id="bdClothesHead" style="font-size:0.88rem;">Clothes</h2>
+      <span id="bdClothesCount"></span>
     </div>
-    <div style="display:flex;gap:8px;margin-top:14px;">
-      <button class="btn btn-emerald" id="wsConfirmBtn" style="flex:1;">Start Wash &amp; Timer</button>
-      <button class="btn btn-soft" id="wsCloseBtn">Cancel</button>
+    <ol class="numbered-list" id="bdClothesList"></ol>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-green" id="bdWashBtn" style="flex:1;display:none;">Wash</button>
+      <button class="btn btn-soft" id="bdCloseBtn" style="flex:1;">Close</button>
     </div>
   </div>
 </div>
 
-<!-- BOSCH 7.0 KG DIAL GUIDE SHEET -->
-<div class="sheet-bg" id="dialGuideSheet">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <h2>🎛️ Bosch 7.0 kg Machine Dial Guide</h2>
-    <p class="sheet-sub">Your exact front-load dial modes, dry-weight ceilings, and Speed / Eco rules.</p>
-    <div class="dial-grid">
-      <div class="dial-tile"><div class="dial-tile-top"><span class="dial-name">Delicates / Silk</span><span class="dial-cap">2.0 kg max</span></div><div class="dial-note">Best for Batch 2 (Darks Modal/Graphics) &amp; Batch 5 (Lights). No intermediate spin.</div></div>
-      <div class="dial-tile"><div class="dial-tile-top"><span class="dial-name">Gentle Wash</span><span class="dial-cap">1.0 kg max</span></div><div class="dial-note">Ultra-gentle 600 rpm anti-crease. Use only for 1–4 fragile pieces (e.g. Scenery tee).</div></div>
-      <div class="dial-tile"><div class="dial-tile-top"><span class="dial-name">Sportswear</span><span class="dial-cap">2.0 kg max</span></div><div class="dial-note">Batch 1 Activewear (Dri-FIT, polyester). Extra sweat rinse, strictly zero softener.</div></div>
-      <div class="dial-tile"><div class="dial-tile-top"><span class="dial-name">Jeans</span><span class="dial-cap">3.0 kg max</span></div><div class="dial-note">Batch 7 Denim &amp; Cargo (max 4 pairs ≈ 2.96 kg). 5th pair auto-splits into 2 loads.</div></div>
-      <div class="dial-tile"><div class="dial-tile-top"><span class="dial-name">Daily Wash</span><span class="dial-cap">3.5 kg max</span></div><div class="dial-note">Batch 3 (Dark Cottons) &amp; Batch 4 (Reds &amp; Earth). Balanced everyday 30°C cycle.</div></div>
-      <div class="dial-tile"><div class="dial-tile-top"><span class="dial-name">Super 15/30 min</span><span class="dial-cap">2.0 kg max</span></div><div class="dial-note">Batch 6 Whites (2 tees = 0.40 kg) or quick light loads with 15 ml liquid.</div></div>
-      <div class="dial-tile"><div class="dial-tile-top"><span class="dial-name">Cottons</span><span class="dial-cap">4.0 / 7.0 kg</span></div><div class="dial-note">Batch 8 Towels (40°C). 4.0 kg with Speed ON; turn Speed OFF (Standard) for up to 7.0 kg.</div></div>
-      <div class="dial-tile"><div class="dial-tile-top"><span class="dial-name">Synthetics</span><span class="dial-cap">4.0 kg max</span></div><div class="dial-note">Heavy activewear fallback if washing &gt;2.0 kg synthetics in one load.</div></div>
-      <div class="dial-tile"><div class="dial-tile-top"><span class="dial-name">Kidswear / Allergy+</span><span class="dial-cap">4.0 kg max</span></div><div class="dial-note">Deep hygiene rinse for towels or cottons at 40–60°C.</div></div>
-      <div class="dial-tile"><div class="dial-tile-top"><span class="dial-name">Refresh / Wool</span><span class="dial-cap">2.0 kg max</span></div><div class="dial-note">Light odor refresh or woollens. Plus Drum Clean, Rinse, Spin/Drain.</div></div>
-    </div>
-    <div class="mix-tip" style="margin-bottom:14px;">
-      <strong>Speed / Eco Button Rule:</strong> Leave <strong>Speed ON</strong> (default) for Batches 1–7 to reduce friction &amp; runtime. Turn <strong>OFF (Standard)</strong> only for &gt;4 kg Cottons/towels. Skip <strong>Eco</strong> on 30°C loads.
-    </div>
-    <button class="btn btn-primary" id="dialGuideCloseBtn" style="width:100%;">Got It</button>
-  </div>
-</div>
-
-<!-- ADD CUSTOM GARMENT SHEET -->
+<!-- ADD GARMENT SHEET -->
 <div class="sheet-bg" id="addSheet">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <h2>Register New Garment</h2>
-    <p class="sheet-sub">Saved directly to your device and immediately available in your Laundry Bag.</p>
-    <div class="field"><label>Material Code *</label><input id="agCode" placeholder="e.g. TSH-BLU-UNI-SLD"/></div>
+    <h2>Add Item</h2>
+    <p class="sheet-sub">Saved directly on your device.</p>
+    <div class="field"><label>Code *</label><input id="agCode" placeholder="e.g. TSH-BLU-UNI-SLD"/></div>
     <div class="field"><label>Brand *</label><input id="agBrand" placeholder="e.g. Uniqlo"/></div>
-    <div class="field"><label>Garment Description *</label><input id="agItem" placeholder="e.g. Navy Supima Cotton T-Shirt"/></div>
+    <div class="field"><label>Name *</label><input id="agItem" placeholder="e.g. Navy Cotton T-Shirt"/></div>
+    <div class="field"><label>Batch</label><select id="agBatch"></select></div>
     <div class="field">
-      <label>Wash Batch Category</label>
-      <select id="agBatch"></select>
-    </div>
-    <div class="field">
-      <label>Quick Dry-Weight Preset</label>
+      <label>Weight Preset</label>
       <select id="agWeightPreset">
         <option value="0.09">Boxers / Briefs / Balaclava (0.09 kg)</option>
-        <option value="0.20" selected>T-Shirt / Athletic Shorts (0.20 kg)</option>
+        <option value="0.20" selected>T-Shirt / Shorts (0.20 kg)</option>
         <option value="0.30">Windbreaker / Modal Top (0.30 kg)</option>
-        <option value="0.48">Joggers / Fleece / Lounge Bottoms (0.48 kg)</option>
-        <option value="0.74">Jeans / Cargo Pants (0.74 kg)</option>
-        <option value="0.45">Bath Towel (0.45 kg)</option>
-        <option value="custom">Custom Weight (kg)...</option>
+        <option value="0.48">Joggers / Lounge Bottoms (0.48 kg)</option>
+        <option value="0.74">Jeans / Cargo (0.74 kg)</option>
+        <option value="0.45">Towel (0.45 kg)</option>
+        <option value="custom">Custom...</option>
       </select>
     </div>
-    <div class="field"><label>Dry Weight (kg) *</label><input id="agWeight" type="number" step="0.01" min="0.02" max="3.00" value="0.20"/></div>
-    <div class="field"><label>Fabric Blend</label><input id="agBlend" placeholder="e.g. 100% Cotton"/></div>
-    <div class="field"><label>Prep &amp; Wash Rules</label><input id="agPrep" placeholder="e.g. Turn inside out; no fabric softener"/></div>
-    <div class="field"><label>Dry &amp; Iron Protocol</label><input id="agDry" placeholder="e.g. Shade line-dry; low iron"/></div>
+    <div class="field"><label>Weight (kg) *</label><input id="agWeight" type="number" step="0.01" min="0.02" max="3.00" value="0.20"/></div>
+    <div class="field"><label>Fabric</label><input id="agBlend" placeholder="e.g. 100% Cotton"/></div>
+    <div class="field"><label>Wash Note</label><input id="agPrep" placeholder="e.g. Inside out, no softener"/></div>
+    <div class="field"><label>Dry Note</label><input id="agDry" placeholder="e.g. Shade line-dry"/></div>
     <div style="display:flex;gap:8px;margin-top:14px;">
-      <button class="btn btn-primary" id="agSaveBtn" style="flex:1;">Save to Closet DB</button>
+      <button class="btn btn-white" id="agSaveBtn" style="flex:1;">Save</button>
       <button class="btn btn-soft" id="agCloseBtn">Cancel</button>
     </div>
   </div>
 </div>
 
-<!-- EDIT GARMENT SHEET -->
+<!-- EDIT GARMENT SHEET (OPENS WHEN TAPPING TITLE IN BAG) -->
 <div class="sheet-bg" id="editSheet">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <h2>Edit Garment</h2>
+    <h2>Edit Item</h2>
     <p class="sheet-sub" id="egCodeSub"></p>
-    <div class="field"><label>Garment Name / Description *</label><input id="egItem" placeholder="e.g. Dark Blue Denim Jeans"/></div>
-    <div class="field"><label>Brand *</label><input id="egBrand" placeholder="e.g. Jack &amp; Jones"/></div>
-    <div class="field">
-      <label>Wash Batch Category</label>
-      <select id="egBatch"></select>
-    </div>
-    <div class="field"><label>Dry Weight (kg)</label><input id="egWeight" type="number" step="0.01" min="0.02" max="3.00"/></div>
-    <div class="field"><label>Fabric Blend</label><input id="egBlend"/></div>
-    <div class="field"><label>Prep &amp; Wash Rules</label><input id="egPrep"/></div>
-    <div class="field"><label>Dry &amp; Iron Protocol</label><input id="egDry"/></div>
+    <div class="field"><label>Name *</label><input id="egItem"/></div>
+    <div class="field"><label>Brand *</label><input id="egBrand"/></div>
+    <div class="field"><label>Batch</label><select id="egBatch"></select></div>
+    <div class="field"><label>Weight (kg)</label><input id="egWeight" type="number" step="0.01" min="0.02" max="3.00"/></div>
+    <div class="field"><label>Fabric</label><input id="egBlend"/></div>
+    <div class="field"><label>Wash Note</label><input id="egPrep"/></div>
+    <div class="field"><label>Dry Note</label><input id="egDry"/></div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
-      <button class="btn btn-primary" id="egSaveBtn" style="flex:1;">Save Changes</button>
-      <button class="btn btn-danger btn-sm" id="egResetBtn" style="display:none;">Reset Default</button>
+      <button class="btn btn-white" id="egSaveBtn" style="flex:1;">Save</button>
+      <button class="btn btn-red btn-sm" id="egResetBtn" style="display:none;">Reset</button>
       <button class="btn btn-soft" id="egCloseBtn">Cancel</button>
     </div>
   </div>
 </div>
 
-<!-- SETTINGS & BACKUP SHEET -->
+<!-- SETTINGS SHEET -->
 <div class="sheet-bg" id="settingsSheet">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <h2>Shadow Wash Settings</h2>
-    <p class="sheet-sub">Customize appearance, Bosch water mode, alerts, and data backup.</p>
-
+    <h2>Settings</h2>
+    <p class="sheet-sub">v4.0</p>
     <div class="field">
-      <label>Color Accent Theme</label>
-      <div class="swatch-row" id="accentSwatches">
-        <button type="button" class="swatch" data-accent="cyan"><span class="swatch-dot" style="background:#38bdf8"></span>Ocean</button>
-        <button type="button" class="swatch" data-accent="emerald"><span class="swatch-dot" style="background:#34d399"></span>Emerald</button>
-        <button type="button" class="swatch" data-accent="violet"><span class="swatch-dot" style="background:#a78bfa"></span>Violet</button>
-        <button type="button" class="swatch" data-accent="amber"><span class="swatch-dot" style="background:#fbbf24"></span>Sunset</button>
-      </div>
-    </div>
-
-    <div class="field">
-      <label>Full-Load Alert Threshold (clothes per category)</label>
+      <label>Items per Batch Alert</label>
       <input id="setThreshold" type="number" min="2" max="12" value="5"/>
     </div>
-
     <div class="setting-row">
-      <span style="font-size:0.84rem;font-weight:700;">🔔 Sound Chime on Alerts</span>
-      <input id="setChime" type="checkbox" style="width:18px;height:18px;accent-color:var(--accent);"/>
+      <span>Sound Chime</span>
+      <input id="setChime" type="checkbox" style="width:18px;height:18px;accent-color:var(--blue);"/>
     </div>
-
     <div class="setting-row">
-      <span style="font-size:0.84rem;font-weight:700;">📋 Detailed Garment Cards (Always Expanded)</span>
-      <input id="setDetailed" type="checkbox" style="width:18px;height:18px;accent-color:var(--accent);"/>
+      <span>Hard Water Dosing</span>
+      <input id="setHardWater" type="checkbox" style="width:18px;height:18px;accent-color:var(--blue);"/>
     </div>
-
-    <div class="field" style="background:var(--card);padding:12px 13px;border-radius:13px;border:1px solid var(--border);">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <span style="font-size:0.84rem;font-weight:700;">💧 Softened Water Mode (Default)</span>
-        <input id="setSoftWater" type="checkbox" style="width:18px;height:18px;accent-color:var(--accent);"/>
-      </div>
-      <div id="waterModeDesc" style="font-size:0.72rem;color:var(--muted);margin-top:4px;">ON: 15 ml (≤1.2 kg) • 20 ml (≤2.4 kg) • 25 ml max (&gt;2.4 kg) + Water Plus ON. Turn OFF for Hard Water Mode (30–40 ml).</div>
+    <div style="display:flex;gap:8px;margin:12px 0 8px;">
+      <button class="btn btn-soft" id="forceUpdateBtn" style="flex:1;">Force Update App</button>
     </div>
-
-    <div style="display:flex;gap:8px;margin:14px 0 4px;">
-      <button class="btn btn-soft" id="forceUpdateBtn" style="flex:1;">🔄 Force Update App (Keeps Saved Data)</button>
-    </div>
-    <div style="text-align:center;font-size:0.72rem;color:var(--muted);margin-bottom:12px;">Installed build: <strong>v3.0</strong> (Pro UI + Bosch Exact Dial Limits)</div>
-    <div style="display:flex;gap:8px;margin:0 0 14px;">
-      <button class="btn btn-soft" id="exportBtn" style="flex:1;">⬇️ Export Backup</button>
-      <button class="btn btn-soft" id="importBtn" style="flex:1;">⬆️ Import Backup</button>
+    <div style="display:flex;gap:8px;margin:0 0 12px;">
+      <button class="btn btn-soft" id="exportBtn" style="flex:1;">Export Backup</button>
+      <button class="btn btn-soft" id="importBtn" style="flex:1;">Import Backup</button>
       <input id="importFile" type="file" accept=".json" style="display:none;"/>
     </div>
     <div style="display:flex;gap:8px;">
-      <button class="btn btn-danger btn-sm" id="clearBagBtn">Empty Bag</button>
-      <button class="btn btn-primary" id="setCloseBtn" style="flex:1;">Save &amp; Close</button>
+      <button class="btn btn-red btn-sm" id="clearBagBtn">Empty Bag</button>
+      <button class="btn btn-white" id="setCloseBtn" style="flex:1;">Done</button>
     </div>
   </div>
 </div>
 
-<script src="./data.js?v=3.0"></script>
-<script src="./app.js?v=3.0"></script>
+<script src="./data.js?v=4.0"></script>
+<script src="./app.js?v=4.0"></script>
 </body>
 </html>

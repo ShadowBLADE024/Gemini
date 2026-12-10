@@ -1,14 +1,14 @@
-const CACHE_NAME = "shadow-wash-v3.0";
+const CACHE_NAME = "shadow-wash-v4.0";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=3.0",
-  "./data.js?v=3.0",
-  "./app.js?v=3.0",
+  "./styles.css?v=4.0",
+  "./data.js?v=4.0",
+  "./app.js?v=4.0",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png?v=4.0"
 ];
 
 self.addEventListener("install", (e) => {
