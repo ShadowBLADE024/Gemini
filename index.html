@@ -13,106 +13,111 @@
 <style>
   :root {
     --bg: #000000;
-    --card: #0a0a0c;
-    --border: rgba(255, 255, 255, 0.12);
+    --card: #08080a;
+    --border: rgba(255, 255, 255, 0.14);
     --text: #ffffff;
-    --muted: #8e96a4;
-    --blue: #38bdf8;
-    --green: #34d399;
-    --orange: #fb923c;
+    --muted: rgba(255, 255, 255, 0.45);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
+  html, body {
     min-height: 100dvh;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    padding: calc(32px + env(safe-area-inset-top)) 18px 40px;
+    -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 520px; margin: 0 auto; }
+  body {
+    padding: calc(36px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
   header {
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-bottom: 26px;
+    margin-bottom: 28px;
   }
   .hub-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
     background: #000000;
     object-fit: cover;
     flex-shrink: 0;
   }
-  header h1 { font-size: 1.55rem; font-weight: 850; letter-spacing: -0.02em; }
-  header p { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
-  .apps { display: flex; flex-direction: column; gap: 14px; }
-  .app-card {
-    display: flex; align-items: center; gap: 16px;
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 20px; padding: 16px;
-    text-decoration: none; color: inherit;
-    transition: transform .14s, border-color .18s;
+  header h1 {
+    font-size: 1.55rem;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+    color: var(--text);
   }
-  .app-card:active { transform: scale(0.98); }
-  .app-card.fit:hover { border-color: rgba(251, 146, 60, 0.55); }
-  .app-card.wash:hover { border-color: rgba(56, 189, 248, 0.55); }
+  .apps {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .app-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 26px 16px;
+    text-decoration: none;
+    color: var(--text);
+    transition: transform .14s ease, border-color .18s ease, background .18s ease;
+  }
+  .app-card:active {
+    transform: scale(0.97);
+    border-color: rgba(255, 255, 255, 0.45);
+    background: #101014;
+  }
+  .app-card:hover {
+    border-color: rgba(255, 255, 255, 0.36);
+  }
   .ico {
-    width: 58px; height: 58px; border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
     background: #000000;
     overflow: hidden;
     flex-shrink: 0;
   }
   .ico img {
-    width: 100%; height: 100%; display: block; object-fit: cover;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
   }
-  .title { font-size: 1.06rem; font-weight: 800; letter-spacing: -0.01em; }
-  .sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
-  .path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; margin-top: 6px; font-weight: 700; }
-  .fit .path { color: var(--orange); }
-  .wash .path { color: var(--blue); }
-  .tip {
-    margin-top: 22px; font-size: 0.78rem; color: var(--muted);
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 16px; padding: 14px 16px; line-height: 1.5;
+  .title {
+    font-size: 1rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    color: var(--text);
   }
-  .tip strong { color: var(--text); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <img class="hub-icon" src="./apple-touch-icon.png?v=3" alt="Shadow Den"/>
-    <div>
-      <h1>Shadow Den</h1>
-      <p>Open an app below or save it to your Home Screen.</p>
-    </div>
+    <h1>Shadow Den</h1>
   </header>
 
   <div class="apps">
-    <a class="app-card fit" href="./shadow-fit/index.html">
+    <a class="app-card" href="./shadow-fit/index.html">
       <div class="ico"><img src="./shadow-fit/icon-192.png?v=3" alt="Shadow Fit"/></div>
-      <div>
-        <div class="title">Shadow Fit</div>
-        <div class="sub">25-Form anatomical movement manual, body map, hold timer &amp; tutorials.</div>
-        <div class="path">/shadow-fit/index.html</div>
-      </div>
+      <div class="title">Shadow Fit</div>
     </a>
 
-    <a class="app-card wash" href="./shadow-wash/index.html">
+    <a class="app-card" href="./shadow-wash/index.html">
       <div class="ico"><img src="./shadow-wash/icon-192.png?v=4.0" alt="Shadow Wash"/></div>
-      <div>
-        <div class="title">Shadow Wash</div>
-        <div class="sub">Laundry bag, live batch levels, instant wash logs &amp; drum clean tracker.</div>
-        <div class="path">/shadow-wash/index.html</div>
-      </div>
+      <div class="title">Shadow Wash</div>
     </a>
-  </div>
-
-  <div class="tip">
-    <strong>Install on iPhone:</strong> Open either app in <strong>Safari</strong>, then tap <strong>Share → Add to Home Screen</strong> for its own icon and offline cache.
   </div>
 </div>
 
