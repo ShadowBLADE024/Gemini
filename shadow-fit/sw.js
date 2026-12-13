@@ -1,10 +1,11 @@
-const CACHE_NAME = "shadow-fit-v2.0.0";
+const CACHE_NAME = "shadow-fit-v3.0.0";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=2.0",
-  "./data.js?v=2.0",
-  "./app.js?v=2.0",
+  "./styles.css?v=3.0",
+  "./data.js?v=3.0",
+  "./envoy-data.js?v=3.0",
+  "./app.js?v=3.0",
   "./manifest.json",
   "./icon-192.png?v=3",
   "./icon-512.png?v=3",

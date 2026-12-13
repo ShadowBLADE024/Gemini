@@ -759,9 +759,183 @@ html, body {
 .toast.ok { border-color: var(--green); }
 @keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
+/* MODE SWITCHER & 5-TAB DOCK */
+.mode-ctrl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 4px;
+  border-radius: 13px;
+  margin-bottom: 12px;
+}
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 6px;
+  border-radius: 9px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all .15s;
+}
+.mode-btn.active { background: #ffffff; color: #000000; }
+
+.seg-ctrl.seg-3 { grid-template-columns: repeat(3, 1fr); }
+.tab-bar.tab-5 { grid-template-columns: repeat(5, 1fr); }
+.tab-bar.tab-5 .tab-btn { font-size: 0.63rem; }
+
+/* ENVOY INTERACTIVE LAB */
+.envoy-lab { padding: 14px; }
+.lab-pane { display: none; }
+.lab-pane.active { display: block; animation: viewIn .2s var(--ease); }
+
+/* BREATHING PACER ORB */
+.breath-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 0 14px;
+  gap: 12px;
+}
+.breath-orb {
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgba(41, 151, 255, 0.22), #000000 72%);
+  border: 2px solid var(--blue);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transform: scale(0.86);
+  transition: transform 0.9s ease-in-out, border-color 0.35s, box-shadow 0.35s;
+  box-shadow: 0 0 28px rgba(41, 151, 255, 0.16);
+}
+.breath-orb.is-inhale {
+  transform: scale(1.12);
+  border-color: var(--blue);
+  box-shadow: 0 0 40px rgba(41, 151, 255, 0.35);
+}
+.breath-orb.is-hold {
+  transform: scale(1.12);
+  border-color: var(--orange);
+  box-shadow: 0 0 36px rgba(249, 115, 22, 0.32);
+}
+.breath-orb.is-exhale {
+  transform: scale(0.82);
+  border-color: var(--green);
+  box-shadow: 0 0 28px rgba(34, 197, 94, 0.25);
+}
+.breath-orb.is-empty {
+  transform: scale(0.82);
+  border-color: var(--red);
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.28);
+}
+.breath-phase {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.breath-sec {
+  font-size: 2.3rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.breath-meta { font-size: 0.75rem; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* OODA GO / NO-GO REFLEX PAD */
+.reflex-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.r-stat {
+  background: #000000;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 6px;
+  text-align: center;
+}
+.r-stat span { display: block; font-size: 0.62rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+.r-stat strong { display: block; font-size: 0.88rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+.reflex-pad {
+  width: 100%;
+  min-height: 162px;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-strong);
+  background: #000000;
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.08s, border-color 0.08s, transform 0.08s;
+}
+.reflex-pad:active { transform: scale(0.985); }
+.reflex-pad.is-wait { border-color: var(--blue); background: rgba(41, 151, 255, 0.08); }
+.reflex-pad.is-go { background: var(--green); border-color: var(--green); color: #000000; }
+.reflex-pad.is-nogo { background: var(--red); border-color: var(--red); color: #ffffff; }
+.rx-label { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+.rx-sub { font-size: 0.74rem; font-weight: 700; opacity: 0.8; }
+
+/* DUAL-TASK COGNITIVE STRESS HOLD */
+.dt-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.dt-box {
+  background: #000000;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 14px;
+  text-align: center;
+}
+.dt-prompt {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.dt-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.dt-opt {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--white);
+  border-radius: 12px;
+  padding: 12px 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.dt-opt:active { transform: scale(0.95); }
+.dt-opt.ok { background: var(--green); color: #000000; border-color: var(--green); }
+.dt-opt.bad { background: var(--red); color: #ffffff; border-color: var(--red); }
+
 @media (min-width: 780px) {
   .sheet-bg { align-items: center; padding: 20px; }
   .sheet { border-radius: 24px; padding: 22px 24px; }
   .sheet-handle { display: none; }
-  .tab-bar { max-width: 440px; left: 50%; transform: translateX(-50%); }
+  .tab-bar { max-width: 480px; left: 50%; transform: translateX(-50%); }
 }

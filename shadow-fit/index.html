@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./styles.css?v=2.0"/>
+<link rel="stylesheet" href="./styles.css?v=3.0"/>
 </head>
 <body>
 <div class="amoled-glow" aria-hidden="true"></div>
@@ -59,6 +59,14 @@
               <span class="gallery-count is-blue" id="galTodayCount">0/0</span>
             </button>
 
+            <button class="gallery-tile t-red" onclick="switchView('envoy')">
+              <span class="gallery-ico">
+                <svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V6l-8-4z"/><circle cx="12" cy="12" r="2.5"/></svg>
+              </span>
+              <span class="gallery-label">Envoy</span>
+              <span class="gallery-count is-red" id="galEnvoyCount">0/12</span>
+            </button>
+
             <button class="gallery-tile t-green" onclick="switchView('map')">
               <span class="gallery-ico">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M8 10h8l-1 5 2 7h-2.5l-1.5-5h-2l-1.5 5H7l2-7-1-5z"/></svg>
@@ -74,15 +82,15 @@
               <span class="gallery-label">25 Forms</span>
               <span class="gallery-count is-orange" id="galMasteryCount">0/25</span>
             </button>
-
-            <button class="gallery-tile t-red" onclick="switchView('timer')">
-              <span class="gallery-ico">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
-              </span>
-              <span class="gallery-label">Timer</span>
-              <span class="gallery-count is-red" id="galTimerState">01:00</span>
-            </button>
           </div>
+
+          <button class="status-strip" id="homeTimerStrip" onclick="switchView('timer')">
+            <div class="status-left">
+              <span class="status-dot" style="background:var(--orange);box-shadow:0 0 10px rgba(249,115,22,0.65);"></span>
+              <span class="status-title">Hold Timer</span>
+            </div>
+            <span class="status-pill" id="galTimerState">01:00</span>
+          </button>
 
           <div class="status-strip" id="homeStatusStrip" onclick="switchView('today')">
             <div class="status-left">
@@ -98,6 +106,12 @@
       <section id="view-today" class="view">
         <div class="day-strip" id="dayStrip"></div>
 
+        <div class="mode-ctrl" id="todayModeCtrl">
+          <button class="mode-btn active" data-mode="hybrid">Hybrid</button>
+          <button class="mode-btn" data-mode="anatomical">Anatomical</button>
+          <button class="mode-btn" data-mode="envoy">Envoy</button>
+        </div>
+
         <div class="day-summary">
           <div class="day-summary-top">
             <div class="day-summary-title" id="heroTitle">Today</div>
@@ -109,20 +123,99 @@
           </div>
         </div>
 
-        <div class="section-head">
-          <h2>Priming</h2>
-          <span id="primingCount"></span>
+        <div id="todayEnvoyWrap">
+          <div class="section-head">
+            <h2>Envoy Conditioning</h2>
+            <span id="todayEnvoyCount"></span>
+          </div>
+          <div id="todayEnvoy"></div>
         </div>
-        <div id="todayPriming"></div>
 
-        <div class="section-head" id="mainHead">
-          <h2>Main</h2>
-          <span id="mainCount"></span>
+        <div id="todayAnatWrap">
+          <div class="section-head">
+            <h2>Priming</h2>
+            <span id="primingCount"></span>
+          </div>
+          <div id="todayPriming"></div>
+
+          <div class="section-head" id="mainHead">
+            <h2>Main</h2>
+            <span id="mainCount"></span>
+          </div>
+          <div id="todayMain"></div>
         </div>
-        <div id="todayMain"></div>
       </section>
 
-      <!-- VIEW 2: BODY MAP -->
+      <!-- VIEW 2: ENVOY PROTOCOL & INTERACTIVE LAB -->
+      <section id="view-envoy" class="view">
+        <div class="card envoy-lab">
+          <div class="seg-ctrl seg-3" id="labTabs">
+            <button class="seg-btn active" data-lab="breath">Breath</button>
+            <button class="seg-btn" data-lab="reflex">Reflex</button>
+            <button class="seg-btn" data-lab="dualtask">Dual-Task</button>
+          </div>
+
+          <!-- LAB 1: AUTONOMIC BREATHING PACER -->
+          <div class="lab-pane active" id="lab-breath">
+            <div class="preset-row" id="breathPresets" style="margin-bottom:10px;">
+              <button class="p-btn active" data-bp="box">Box 4-4-4-4</button>
+              <button class="p-btn" data-bp="deep">Envoy 6-6-6-6</button>
+              <button class="p-btn" data-bp="sigh">Cyclic Sigh</button>
+              <button class="p-btn" data-bp="co2">CO2 Hold</button>
+            </div>
+            <div class="breath-stage">
+              <div class="breath-orb" id="breathOrb">
+                <div class="breath-phase" id="breathPhase">READY</div>
+                <div class="breath-sec" id="breathSec">04</div>
+              </div>
+              <div class="breath-meta" id="breathCycleCount">Cycle 0</div>
+            </div>
+            <div class="timer-controls" style="margin:0 auto;">
+              <button class="btn btn-white" id="breathStartBtn" style="flex:1;">Start</button>
+              <button class="btn btn-soft" id="breathResetBtn">Reset</button>
+            </div>
+          </div>
+
+          <!-- LAB 2: OODA GO / NO-GO REFLEX TRAINER -->
+          <div class="lab-pane" id="lab-reflex">
+            <div class="reflex-stats">
+              <div class="r-stat"><span>Round</span><strong id="rxRound">0/10</strong></div>
+              <div class="r-stat"><span>Avg</span><strong id="rxAvg">—</strong></div>
+              <div class="r-stat"><span>Best</span><strong id="rxBest">—</strong></div>
+              <div class="r-stat"><span>Score</span><strong id="rxAcc">—</strong></div>
+            </div>
+            <button class="reflex-pad" id="reflexPad">
+              <span class="rx-label" id="rxLabel">TAP TO START</span>
+              <span class="rx-sub" id="rxSub">GREEN = TAP · RED = HOLD STILL</span>
+            </button>
+          </div>
+
+          <!-- LAB 3: DUAL-TASK COGNITIVE STRESS HOLD -->
+          <div class="lab-pane" id="lab-dualtask">
+            <div class="dt-head">
+              <span class="pill red" id="dtTimerPill">01:00</span>
+              <span class="pill green" id="dtScorePill">0 solved</span>
+            </div>
+            <div class="dt-box">
+              <div class="dt-prompt" id="dtPrompt">Hold Stance + Solve</div>
+              <div class="dt-options" id="dtOptions"></div>
+            </div>
+            <div class="timer-controls" style="margin:12px auto 0;">
+              <button class="btn btn-white" id="dtStartBtn" style="flex:1;">Start 60s Hold</button>
+              <button class="btn btn-soft" id="dtStopBtn">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>Envoy Drills</h2>
+          <span id="envoyDrillCount">0/12</span>
+        </div>
+        <div class="chip-scroll" id="envoyChips"></div>
+        <div id="envoyList"></div>
+      </section>
+
+      <!-- VIEW 3: BODY MAP -->
       <section id="view-map" class="view">
         <div class="card">
           <div class="seg-ctrl">
@@ -146,7 +239,7 @@
         <div class="sys-grid" id="sysGrid"></div>
       </section>
 
-      <!-- VIEW 3: 25 FORMS -->
+      <!-- VIEW 4: 25 FORMS -->
       <section id="view-library" class="view">
         <div class="search-wrap">
           <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
@@ -156,7 +249,7 @@
         <div class="lib-grid" id="libGrid"></div>
       </section>
 
-      <!-- VIEW 4: TIMER -->
+      <!-- VIEW 5: TIMER -->
       <section id="view-timer" class="view">
         <div class="card timer-hero">
           <div class="pill blue" id="timerFormBadge">Hold Timer</div>
@@ -203,11 +296,15 @@
     <span id="livePillText">00:45</span>
   </button>
 
-  <!-- FLOATING 4-TAB BOTTOM DOCK -->
-  <nav class="tab-bar" role="tablist">
+  <!-- FLOATING 5-TAB BOTTOM DOCK -->
+  <nav class="tab-bar tab-5" role="tablist">
     <button class="tab-btn" data-view="today">
       <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       <span>Today</span>
+    </button>
+    <button class="tab-btn" data-view="envoy">
+      <svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V6l-8-4z"/><circle cx="12" cy="12" r="2.5"/></svg>
+      <span>Envoy</span>
     </button>
     <button class="tab-btn" data-view="map">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M8 10h8l-1 5 2 7h-2.5l-1.5-5h-2l-1.5 5H7l2-7-1-5z"/></svg>
@@ -224,7 +321,7 @@
   </nav>
 </div>
 
-<!-- FORM DETAIL SHEET -->
+<!-- DETAIL SHEET (FORMS & ENVOY DRILLS) -->
 <div class="sheet-bg" id="sheetBackdrop">
   <div class="sheet" id="sheetContent"></div>
 </div>
@@ -234,7 +331,7 @@
   <div class="sheet">
     <div class="sheet-handle"></div>
     <h2>Settings</h2>
-    <p class="sheet-sub">v2.0</p>
+    <p class="sheet-sub">v3.0 · Anatomical + Envoy</p>
     <div style="display:flex;gap:8px;margin-bottom:8px;">
       <button class="btn btn-soft" id="forceUpdateBtn" style="flex:1;">Force Update App</button>
     </div>
@@ -250,7 +347,8 @@
   </div>
 </div>
 
-<script src="./data.js?v=2.0"></script>
-<script src="./app.js?v=2.0"></script>
+<script src="./data.js?v=3.0"></script>
+<script src="./envoy-data.js?v=3.0"></script>
+<script src="./app.js?v=3.0"></script>
 </body>
 </html>
